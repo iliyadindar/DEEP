@@ -1,116 +1,49 @@
-# Digital Image Processing — Week 4: Edge Detection Filters (Kenar Tespit Filtreleri)
+# Hafta 4 — Görev 3: Kenar Tespit Filtreleri
 
-**Group members: Nmertgules and Iliya**
+**Hazırlayan:** Iliya Dindar (20242013101) — bireysel çalışma. Bu görev Aralık 2026'da yapay zekâ (Claude) desteğiyle yeniden yazılmıştır.
 
-3×3 Prewitt, Sobel and Laplacian kernels are tested on a grayscale image after light Gaussian smoothing, then compared. Every notebook runs on the CPU, and repeats its pipeline on the GPU when OpenCV was built with CUDA ([Week 1 setup](../week1/README.md)).
+3×3 Prewitt, Sobel ve Laplacian çekirdekleri, hafif Gauss yumuşatmasından (5×5, σ = 1) sonra gri tonlamalı bir görüntüde test edilir ve ölçümlerle karşılaştırılır; ayrıca 7×7 LoG, OpenCV Canny ve sıfırdan yazılmış bir Canny eklenmiştir. Tüm filtre hesapları `float32` (`CV_32F`) ile yapılır, işaretli sonuçlar mutlak değer + ölçekleme ile gösterilir; her filtre elle NumPy uygulamasıyla `cv2.filter2D` / `cv2.Sobel` / `cv2.Laplacian` / `cv2.Canny` karşısında sayısal olarak doğrulanır.
 
-![Prewitt-x, Prewitt-y and combined gradient magnitude](results/task2_09_x_y_magnitude.png)
+Test görüntüsü: fırlatma rampasındaki Falcon 9 (640×427, SpaceX, kamu malı; kaynak kaydı `assets/sources.json`). Doğruluk ölçümleri için ayrıca kenarları kesin bilinen sentetik görüntüler kod içinde üretilir.
 
-## Tasks
+## Dosyalar
 
-| Task | Notebook | Kernel(s) | Result |
+| Notebook | Düz Python (aynı kod) | İçerik | Sonuç dosyaları (`results/`) |
 | --- | --- | --- | --- |
-| 1 | [Prewitt-x + Gauss](01_prewitt_x_gauss.ipynb) · [Colab](https://colab.research.google.com/github/iliyadindar/DEEP/blob/main/week4/01_prewitt_x_gauss.ipynb) | `[[-1 0 1], [-1 0 1], [-1 0 1]]` | vertical edges |
-| 2 | [Prewitt-y + Gauss](02_prewitt_y_gauss.ipynb) · [Colab](https://colab.research.google.com/github/iliyadindar/DEEP/blob/main/week4/02_prewitt_y_gauss.ipynb) | `[[-1 -1 -1], [0 0 0], [1 1 1]]` | horizontal edges, plus both combined as √(Gx² + Gy²) |
-| 3 | [Sobel x and y + Gauss](03_sobel_gauss.ipynb) · [Colab](https://colab.research.google.com/github/iliyadindar/DEEP/blob/main/week4/03_sobel_gauss.ipynb) | `[[-1 0 1], [-2 0 2], [-1 0 1]]` and its transpose | vertical and horizontal edges, magnitude |
-| 4 | **[One-page comparison (Turkish)](SOBEL_VS_PREWITT.md)** · [measurements](04_sobel_vs_prewitt.ipynb) | Sobel vs. Prewitt | similarity, direction accuracy, noise, speed |
-| 5 | [Laplacian + Gauss](05_laplacian_gauss.ipynb) · [Colab](https://colab.research.google.com/github/iliyadindar/DEEP/blob/main/week4/05_laplacian_gauss.ipynb) · **[comparison document (Turkish)](LAPLACIAN_VS_SOBEL_PREWITT.md)** | `[[0 1 0], [1 -4 1], [0 1 0]]` (and the 8-neighbour version) | edges as zero crossings, compared with Sobel and Prewitt |
+| [01_prewitt_x.ipynb](01_prewitt_x.ipynb) | [01_prewitt_x.py](01_prewitt_x.py) | Gauss + Prewitt-x | `01_*.png`, `01_olcumler.json` |
+| [02_prewitt_y.ipynb](02_prewitt_y.ipynb) | [02_prewitt_y.py](02_prewitt_y.py) | Gauss + Prewitt-y, x+y büyüklük ve yön | `02_*.png`, `02_olcumler.json` |
+| [03_sobel.ipynb](03_sobel.ipynb) | [03_sobel.py](03_sobel.py) | Gauss + yatay/dikey Sobel, büyüklük; Sobel–Prewitt ölçümleri | `03_*.png`, `03_sobel_vs_prewitt.json` |
+| [04_laplacian.ipynb](04_laplacian.ipynb) | [04_laplacian.py](04_laplacian.py) | Gauss + Laplacian 4/8-komşu, sıfır geçişleri; Laplacian–Sobel–Prewitt ölçümleri | `04_*.png`, `04_laplacian_olcumler.json` |
+| [05_log_canny.ipynb](05_log_canny.ipynb) | [05_log_canny.py](05_log_canny.py) | 7×7 LoG, sıfırdan Canny, `cv2.Canny` ile süre/doğruluk kıyası | `05_*.png`, `05_log_canny_olcumler.json` |
 
-> *1. `[[-1 0 1], [-1 0 1], [-1 0 1]]` 3×3 Prewitt filtresini gri tonlamalı bir görüntü üzerinde test ediniz. Filtreyi görüntü üzerinde çalıştırmadan önce Gauss filtresi ile görüntüyü hafif yumuşatınız.*
->
-> *2. `[[-1 -1 -1], [0 0 0], [1 1 1]]` 3×3 Prewitt filtresini gri tonlamalı bir görüntü üzerinde test ediniz. Filtreyi görüntü üzerinde çalıştırmadan önce Gauss filtresi ile görüntüyü hafif yumuşatınız.*
->
-> *3. 3×3 boyutunda yatay ve dikey Sobel filtrelerini benzer şekilde uygulayınız. Filtreleri görüntü üzerinde çalıştırmadan önce Gauss filtresi ile görüntüyü hafif yumuşatınız.*
->
-> *4. Sobel ve Prewitt operatörlerinin sonuçlarını kıyaslayan bir sayfalık bir karşılaştırma metnini GitHub reponuza ekleyiniz.*
->
-> *5. 3×3 boyutunda Laplacian Çekirdeği ile kenarların tespitini yapınız. Filtreleri görüntü üzerinde çalıştırmadan önce Gauss filtresi ile görüntüyü hafif yumuşatınız. Sonuçlarını Sobel ve Prewitt ile kıyaslayan bir karşılaştırma dokümanı hazırlayınız.*
+Belgeler: **[SOBEL_VS_PREWITT.md](SOBEL_VS_PREWITT.md)** (tek sayfalık karşılaştırma), **[LAPLACIAN_VS_SOBEL_PREWITT.md](LAPLACIAN_VS_SOBEL_PREWITT.md)** (Laplacian karşılaştırma dokümanı), **[CANNY_LOG.md](CANNY_LOG.md)** (LoG ve Canny ölçüm özeti). Belgelerdeki her sayı ilgili notebook'un çıktısından alınmıştır.
 
-Pipeline in every task: **color → grayscale → Gaussian 5×5, σ = 1 → edge kernel → |response| for display**.
+## Değerlendirme maddeleri
 
-## The idea in short
-
-```
-Prewitt-x     Prewitt-y      Sobel-x       Sobel-y
-[-1 0 1]      [-1 -1 -1]     [-1 0 1]      [-1 -2 -1]
-[-1 0 1]      [ 0  0  0]     [-2 0 2]      [ 0  0  0]
-[-1 0 1]      [ 1  1  1]     [-1 0 1]      [ 1  2  1]
-≈ ∂I/∂x       ≈ ∂I/∂y        ≈ ∂I/∂x       ≈ ∂I/∂y
-vertical      horizontal     vertical      horizontal edges
-```
-
-- Each kernel is a central difference in one direction, averaged over 3 pixels in the other direction. Prewitt uses an equal average `[1 1 1]`; Sobel uses `[1 2 1]`, a tiny Gaussian. The weights sum to 0, so flat areas give 0.
-- The y kernel is the **transpose** of the x kernel. Each kernel misses edges that run along its own difference direction, and diagonal edges show up in both.
-- The output is **signed**, so it is computed in `float32` (`ddepth=cv2.CV_32F`). In `uint8`, half of the edges (the negative values) would be clipped to 0.
-- **Why Gaussian first?** Derivatives amplify noise. A light blur removes pixel-level noise before differentiating. It also makes real edges less steep, so blurring too much weakens them. "Hafif" means using just enough.
-- `cv2.filter2D` applies the kernel as written (correlation). Convolution would flip it, which only changes the sign for these kernels.
-
-## Results
-
-Test image: SpaceX Falcon 9 on the launch pad, 640×427, public domain ([source record](assets/sources.json)). It has strong vertical structures, plus horizontal and diagonal tower braces.
-
-| | Task 1 · Prewitt-x | Task 2 · Prewitt-y | Task 3 · Sobel |
+| Madde | Puan | Nerede | Ne yapıldı |
 | --- | --- | --- | --- |
-| Pipeline figure | [task1_05](results/task1_05_pipeline.png) | [task2_05](results/task2_05_pipeline.png) | [task3_04](results/task3_04_pipeline.png) |
-| After Gaussian | [task1_03](results/task1_03_prewitt_x_gauss.png) | [task2_03](results/task2_03_prewitt_y_gauss.png) | [x](results/task3_01_sobel_x_vertical_edges.png) · [y](results/task3_02_sobel_y_horizontal_edges.png) · [magnitude](results/task3_03_sobel_magnitude.png) |
-| Without Gaussian | [task1_04](results/task1_04_prewitt_x_no_gauss.png) | [task2_04](results/task2_04_prewitt_y_no_gauss.png) | (table below) |
-| Noise comparison | [task1_06](results/task1_06_noise_comparison.png) | [task2_06](results/task2_06_noise_comparison.png) | (table below) |
+| 1 — Prewitt-x | 10 | `01_prewitt_x` §2–§7 | Gauss çekirdeği formülden + `cv2.GaussianBlur` doğrulaması; `[[-1 0 1]]×3` `CV_32F` ile; elle NumPy, ayrılabilir, `sepFilter2D` ve çift döngü ↔ `cv2.filter2D` (max fark ≤ 3.4·10⁻⁵); basamak testi (120 / 0 / 80); işaretli ve \|R\| ölçekli gösterim, `uint8` çıkışın negatif kenarları sildiğinin gösterimi; Gauss'lu/Gauss'suz gürültü kıyası (E/N 5.06 → 9.39); σ taraması; süre |
+| 2 — Prewitt-y | 10 | `02_prewitt_y` §2–§7 | `[[-1 -1 -1],[0 0 0],[1 1 1]]`; elle NumPy / ayrılabilir / transpoz ilişkisi / çift döngü ↔ `cv2.filter2D` (≤ 1.2·10⁻⁴); basamak testi (±120 / 0); dikey profil; 3 gürültü düzeyinde Gauss'lu/Gauss'suz E/N (σ_n = 15: 3.93 → 7.23, ölçülen gürültü √6·σ_n teorisiyle aynı); Prewitt-x ile büyüklük ve yön haritası; süre |
+| 3 — Sobel Gx/Gy/büyüklük + `SOBEL_VS_PREWITT.md` | 10 | `03_sobel` §2–§5 (Sobel), §6 (ölçümler); [SOBEL_VS_PREWITT.md](SOBEL_VS_PREWITT.md) | Gx, Gy, \|G\|, θ; `cv2.Sobel` ↔ `filter2D` ↔ elle NumPy ↔ ayrılabilir (≤ 1.4·10⁻⁴), `cv2.magnitude`/`cv2.phase` kontrolü; basamak 160; Gauss etkisi (E/N 4.09 → 7.45). Tek sayfalık belgede ölçülmüş tablolar: ağırlıklandırma (frekans yanıtı), yön doğruluğu (ızgara + disk), gürültü, hız (640×427 ve 4K), benzerlik |
+| 4 — Laplacian 4/8-komşu + karşılaştırma belgesi | 10 | `04_laplacian` §2–§5; [LAPLACIAN_VS_SOBEL_PREWITT.md](LAPLACIAN_VS_SOBEL_PREWITT.md) | iki çekirdek, `cv2.Laplacian(ksize=1)` ile fark 0; işaretli sonuç (`CV_32F`, mavi–kırmızı); eşiksiz (%54.6 kenar) ve eşikli sıfır geçişleri; ölçümlü kıyas: yön bağımsızlığı, gürültü duyarlılığı, çift kenar, kenar kalınlığı, F1, süre |
+| 5 — 7×7 LoG | 10 | `05_log_canny` §2; [CANNY_LOG.md](CANNY_LOG.md) | çekirdek formülden, toplam 0'a çekilmiş; `filter2D` ↔ elle (3.6·10⁻⁵), LoG ↔ Laplacian(Gauss) (ρ = 0.9947), ayrılabilir yazılış; sıfır geçişi kenar haritası; Gauss + 3×3 Laplacian ile örtüşme (%97.5), gürültü ve süre kıyası |
+| 6 — OpenCV Canny, süre/doğruluk kıyası | 10 | `05_log_canny` §4–§5; [CANNY_LOG.md](CANNY_LOG.md) | `cv2.Canny` ile 30 durumda piksel piksel kıyas (fark 0); süre tablosu; 4 gürültü düzeyinde sentetik görüntüde precision/recall/F1 (Canny, Sobel, Prewitt, LoG) |
+| 7 — Canny sıfırdan | 40 | `05_log_canny` §3 (+ §4.1) | Gauss, Sobel, büyüklük/yön, NMS (tam sayı tan 22.5° testi), çift eşik, yığın tabanlı histerezis — `cv2.Canny` kullanılmadan; her adım için birim testi ve ara görüntüler; L1/L2 desteği; `cv2.Canny` ile 560 971 kenar pikselinde 0 fark; Numba ile hızlandırılmış eş sürüm |
 
-Task 4 figures: [Sobel vs. Prewitt magnitudes and difference](results/task4_01_magnitudes_and_difference.png) · [edge strength vs. direction](results/task4_02_direction_test.png).
-
-Task 5 figures: [pipeline](results/task5_03_pipeline.png) · [zoom: +/− pair and zero crossing](results/task5_04_zoom_double_line.png) · [Prewitt / Sobel / Laplacian edge maps](results/task5_05_compare_sobel_prewitt_laplacian.png) · [noise](results/task5_06_noise.png) · [direction test](results/task5_07_direction_test.png).
-
-**Laplacian in short:** it is the second derivative, so an edge is where the response **crosses zero** (+ on the dark side, − on the bright side), not a peak. Zero crossings give 1–2 px thin edges, but the Laplacian has no direction information and is the most noise-sensitive of the three. The full comparison is in [LAPLACIAN_VS_SOBEL_PREWITT.md](LAPLACIAN_VS_SOBEL_PREWITT.md).
-
-**Correctness checks**
-
-- A hand-written NumPy filter matches `cv2.filter2D` exactly (max difference 0.0) in Tasks 1–2. Sobel via `filter2D` matches `cv2.Sobel` (max difference 1.4 × 10⁻⁴, float rounding).
-- A 10 → 50 step edge gives 3 × 40 = **120** with Prewitt and 4 × 40 = **160** with Sobel, and 0 away from the edge.
-
-**Effect of the Gaussian step:** edge-to-noise ratio = 99.5th percentile of |response| ÷ mean |response| in a flat sky patch. Higher is better.
-
-| Input | Prewitt-x | Prewitt-y | Sobel (magnitude) |
-| --- | --- | --- | --- |
-| Clean, no Gauss → with Gauss | 26.5 → 28.8 | 32.0 → 32.8 | 21.6 → 23.3 |
-| Noisy (σ = 15), no Gauss → with Gauss | 7.8 → 11.1 | 6.6 → 9.4 | 5.7 → 8.2 |
-
-The blur lowers both the noise and the edge heights. The noise drops more, so edges stand out more clearly. The gain is large on the noisy image and small on the clean one. (Magnitudes combine two directions, so their ratios are not directly comparable to single-direction ones.)
-
-**GPU run** (Google Colab, Tesla T4, OpenCV 5.0.0 built with CUDA 13.0 as in Week 1). Each notebook was executed top to bottom on that runtime. Times include upload/download:
-
-| Task | max \|GPU − CPU\| | 640×427: CPU / GPU | 3840×2160: CPU / GPU |
-| --- | --- | --- | --- |
-| 1 · Gauss + Prewitt-x | 0.0001 | 0.41 / 1.01 ms | 56.75 / 18.83 ms |
-| 2 · Gauss + Prewitt-y | 0.0002 | 0.65 / 1.16 ms | 45.98 / 18.05 ms |
-| 3 · Gauss + Sobel x, y, magnitude | 0.0002 | 0.82 / 1.50 ms | 77.98 / 22.54 ms |
-| 5 · Gauss + Laplacian | 0.0002 | 0.41 / 0.98 ms | 33.16 / 17.48 ms |
-
-GPU and CPU agree up to float rounding. For the small image, the GPU is slower because copying to and from the GPU costs more than the filtering. At 4K, it is 1.9–3.5× faster. The CPU numbers here are from Colab's 2-core CPU.
-
-**Local GPU run** (RTX 5070 Ti, WSL2, OpenCV 5.0.0 built with CUDA 13.0 by the [Week 1 notebook](../week1/README.md), 20-thread desktop CPU). The outputs saved in the four notebooks come from this run, so their GPU sections now show results instead of "skipped". The GPU results are also saved as `results/task1_07_…_gpu.png`, `task2_07_…_gpu.png` and `task3_06_…_gpu.png`. Times include upload/download:
-
-| Task | max \|GPU − CPU\| | 640×427: CPU / GPU | 3840×2160: CPU / GPU |
-| --- | --- | --- | --- |
-| 1 · Gauss + Prewitt-x | 0.0001 | 0.30 / 2.66 ms | 13.48 / 18.09 ms |
-| 2 · Gauss + Prewitt-y | 0.0002 | 0.25 / 3.43 ms | 11.35 / 16.26 ms |
-| 3 · Gauss + Sobel x, y, magnitude | 0.0002 | 0.64 / 4.85 ms | 29.84 / 26.01 ms |
-| 5 · Gauss + Laplacian | 0.0002 | 0.22 / 2.01 ms | 12.89 / 17.80 ms |
-
-The results agree with the CPU exactly as on Colab. The timing picture is different: this CPU is 2.6–4.2 times faster than Colab's on these filters, so even at 4K the GPU is only ahead for Sobel, which runs two filters and a magnitude on the same uploaded image. For a single filter, copying the 33 MB float image to the GPU and back costs more than the CPU needs to filter it. During this run another program (a local LLM server) was holding most of the GPU's memory and part of its compute, so the GPU times are upper bounds.
-
-## Run it
-
-**Colab with GPU:** first run the [Week 1 notebook](../week1/01_cuda_opencv_colab_setup.ipynb) with `USE_DRIVE = True`, which caches the CUDA build in Google Drive. Then open a Week 4 notebook with the Colab link, select a T4 GPU runtime, and run all. Its first cell restores the CUDA build from Drive. Without the cache, everything runs on the CPU.
-
-**Local machine with an NVIDIA GPU (Linux or WSL2):** run the [Week 1 notebook](../week1/01_cuda_opencv_colab_setup.ipynb) once in your Python environment; it builds OpenCV with CUDA into `~/opencv-cuda`. The first cell of each Week 4 notebook finds that folder (or the folder in `OPENCV_CUDA_PREFIX`), so the GPU sections run automatically.
-
-**Local (CPU):** from the repository root,
+## Çalıştırma
 
 ```
 pip install -r requirements.txt
-for n in 01_prewitt_x_gauss 02_prewitt_y_gauss 03_sobel_gauss 04_sobel_vs_prewitt 05_laplacian_gauss; do
-  jupyter nbconvert --to notebook --execute week4/$n.ipynb --output-dir week4/executed
-done
+python 01_prewitt_x.py        # veya 02_…, 03_…, 04_…, 05_…  (şekiller results/ altına yazılır)
 ```
 
-The saved outputs of `01`, `02`, `03` and `05` come from the local GPU run above (OpenCV 5.0.0 with CUDA, NumPy 2.5.4, Python 3.12). `04_sobel_vs_prewitt.ipynb` has no GPU part; its outputs and the figures in `results/` come from OpenCV 5.0.0, NumPy 2.5.3 and Python 3.13 on a CPU-only Linux machine. The CPU-side numbers in both runs match.
+ya da notebook'u Jupyter'de açıp **Run All** (çıktılarıyla kaydetmek için: `python -m nbconvert --to notebook --execute --inplace 05_log_canny.ipynb`). Görüntü `assets/` altında yoksa kaynak adresinden indirilir. GPU gerekmez; her notebook 4 çekirdekli CPU'da 10–30 s sürer. Numba yüklü değilse yalnızca `05_log_canny` §3.3 (hızlandırılmış Canny) atlanır.
+
+Kaydedilen çıktılar: Python 3.13, NumPy 2.5.3, OpenCV 5.1.0 (headless), Matplotlib 3.11.2, Numba 0.68.1, 4 çekirdekli Linux sanal makinesi. Bu makinede süre ölçümleri çalıştırmadan çalıştırmaya %30–100 oynar; tablolardaki süreler o çalıştırmanın medyanlarıdır, sıralama ve büyüklük mertebeleri yorumlarda buna göre değerlendirilmiştir. Süre dışındaki tüm sayılar (sabit rastgele tohumlarla) her çalıştırmada aynıdır.
+
+## Öne çıkan sonuçlar
+
+- **Gauss ön yumuşatma** (σ_n = 15 gürültü): kenar/gürültü oranı Prewitt-x 5.06 → 9.39, Prewitt-y 3.93 → 7.23, Sobel büyüklüğü 4.09 → 7.45. Kenar gücü ≈%60–63'üne düşer ama gürültü ≈3 kat azalır. σ taramasında σ = 1, ince kule kafesinin yanıtının %53.5'ini korurken σ = 2 yalnızca %31.2'sini korur.
+- **Sobel ↔ Prewitt:** Gauss'tan sonra normalize büyüklükler neredeyse aynı (ρ = 0.9997). Sobel yönü ≈2.2–2.4 kat daha doğru ölçer (λ = 4 px ızgarada max hata 3.24° / 7.64°), Prewitt beyaz gürültüyü ≈%6 daha az büyütür (0.815 / 0.864 · σ_n). Hızları aynıdır.
+- **Laplacian:** tek çekirdekle yönden bağımsız (8-komşu: %4.65 değişim), 1 piksellik sıfır geçişi kenarları (kalınlık 1.09 px; Sobel eşiklemede 3.14 px), ama gürültüyü Prewitt'in ≈5.5 katı büyütür ve |L| eşiklenirse çift kenar verir; Gauss'suz sıfır geçişleri gökyüzünün %87'sini kenar sayar.
+- **Canny:** sıfırdan yazılan sürüm `cv2.Canny` ile 30 durumda (5 eşik çifti, L1/L2, 3 görüntü) **piksel piksel aynı** (560 971 kenar pikselinde 0 fark). Sentetik görüntüde F1: σ_n = 15'te Canny 0.993, Sobel 0.898, Prewitt 0.895, LoG 0.695. Sabit 50/120 eşikleri σ_n = 35'te çöker (F1 0.145), eşik gürültüye göre seçilince Canny yine en iyisidir (0.823). Saf Python sürümü `cv2.Canny`'den ≈80–130 kat, Numba sürümü ≈13–21 kat yavaştır (süreler bu sanal makinede çalıştırmalar arasında oynadı).
