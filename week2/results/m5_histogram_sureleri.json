@@ -1,0 +1,248 @@
+{
+ "cpu_count": 4,
+ "kullanilabilir": 4,
+ "islemci": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+ "paralel_tavan": 1.239904372527199,
+ "olcumler": [
+  {
+   "görüntü": "astronaut 512×512",
+   "yöntem": "1 thread – tüm görüntü",
+   "medyan_ms": 0.1607995,
+   "p25_ms": 0.14616175,
+   "p75_ms": 0.16765925,
+   "piksel": 262144,
+   "hızlanma": 1.0,
+   "ns_piksel": 0.6134014129638672
+  },
+  {
+   "görüntü": "astronaut 512×512",
+   "yöntem": "1 thread – 4 şerit sırayla",
+   "medyan_ms": 0.1596665,
+   "p25_ms": 0.146318,
+   "p75_ms": 0.176494,
+   "piksel": 262144,
+   "hızlanma": 1.0070960408100635,
+   "ns_piksel": 0.6090793609619141
+  },
+  {
+   "görüntü": "astronaut 512×512",
+   "yöntem": "4 thread – yeni Thread'ler",
+   "medyan_ms": 0.5352695,
+   "p25_ms": 0.50179,
+   "p75_ms": 0.59083725,
+   "piksel": 262144,
+   "hızlanma": 0.3004084858188259,
+   "ns_piksel": 2.041891098022461
+  },
+  {
+   "görüntü": "astronaut 512×512",
+   "yöntem": "4 thread – hazır havuz",
+   "medyan_ms": 0.3753565,
+   "p25_ms": 0.34485525,
+   "p75_ms": 0.4322115,
+   "piksel": 262144,
+   "hızlanma": 0.42839140923362196,
+   "ns_piksel": 1.4318714141845703
+  },
+  {
+   "görüntü": "astronaut 512×512",
+   "yöntem": "ref: np.bincount",
+   "medyan_ms": 0.5832405,
+   "p25_ms": 0.5600065,
+   "p75_ms": 0.603782,
+   "piksel": 262144,
+   "hızlanma": 0.27570016142568976,
+   "ns_piksel": 2.224885940551758
+  },
+  {
+   "görüntü": "astronaut 512×512",
+   "yöntem": "ref: cv2.calcHist",
+   "medyan_ms": 0.242865,
+   "p25_ms": 0.2332425,
+   "p75_ms": 0.25843375,
+   "piksel": 262144,
+   "hızlanma": 0.6620941675416384,
+   "ns_piksel": 0.9264564514160156
+  },
+  {
+   "görüntü": "coffee 400×600",
+   "yöntem": "1 thread – tüm görüntü",
+   "medyan_ms": 0.1535745,
+   "p25_ms": 0.1448615,
+   "p75_ms": 0.1619085,
+   "piksel": 240000,
+   "hızlanma": 1.0,
+   "ns_piksel": 0.63989375
+  },
+  {
+   "görüntü": "coffee 400×600",
+   "yöntem": "1 thread – 4 şerit sırayla",
+   "medyan_ms": 0.1801465,
+   "p25_ms": 0.1724155,
+   "p75_ms": 0.1929495,
+   "piksel": 240000,
+   "hızlanma": 0.8524978281565282,
+   "ns_piksel": 0.7506104166666666
+  },
+  {
+   "görüntü": "coffee 400×600",
+   "yöntem": "4 thread – yeni Thread'ler",
+   "medyan_ms": 0.6964565,
+   "p25_ms": 0.64581975,
+   "p75_ms": 0.75579925,
+   "piksel": 240000,
+   "hızlanma": 0.22050838781747317,
+   "ns_piksel": 2.9019020833333333
+  },
+  {
+   "görüntü": "coffee 400×600",
+   "yöntem": "4 thread – hazır havuz",
+   "medyan_ms": 0.398295,
+   "p25_ms": 0.36511375,
+   "p75_ms": 0.4311495,
+   "piksel": 240000,
+   "hızlanma": 0.3855797838285693,
+   "ns_piksel": 1.6595625
+  },
+  {
+   "görüntü": "coffee 400×600",
+   "yöntem": "ref: np.bincount",
+   "medyan_ms": 0.432907,
+   "p25_ms": 0.36495375,
+   "p75_ms": 0.4763335,
+   "piksel": 240000,
+   "hızlanma": 0.35475171341650746,
+   "ns_piksel": 1.8037791666666667
+  },
+  {
+   "görüntü": "coffee 400×600",
+   "yöntem": "ref: cv2.calcHist",
+   "medyan_ms": 0.1722105,
+   "p25_ms": 0.1606645,
+   "p75_ms": 0.18441375,
+   "piksel": 240000,
+   "hızlanma": 0.8917836020451715,
+   "ns_piksel": 0.71754375
+  },
+  {
+   "görüntü": "büyük 4096×4096",
+   "yöntem": "1 thread – tüm görüntü",
+   "medyan_ms": 14.069588,
+   "p25_ms": 13.219255,
+   "p75_ms": 14.2980835,
+   "piksel": 16777216,
+   "hızlanma": 1.0,
+   "ns_piksel": 0.8386127948760986
+  },
+  {
+   "görüntü": "büyük 4096×4096",
+   "yöntem": "1 thread – 4 şerit sırayla",
+   "medyan_ms": 13.398591,
+   "p25_ms": 12.7172915,
+   "p75_ms": 14.022668,
+   "piksel": 16777216,
+   "hızlanma": 1.0500796688248786,
+   "ns_piksel": 0.7986182570457458
+  },
+  {
+   "görüntü": "büyük 4096×4096",
+   "yöntem": "4 thread – yeni Thread'ler",
+   "medyan_ms": 9.6423645,
+   "p25_ms": 9.124826,
+   "p75_ms": 10.1960095,
+   "piksel": 16777216,
+   "hızlanma": 1.4591429311762691,
+   "ns_piksel": 0.574729710817337
+  },
+  {
+   "görüntü": "büyük 4096×4096",
+   "yöntem": "4 thread – hazır havuz",
+   "medyan_ms": 8.2120615,
+   "p25_ms": 7.24943575,
+   "p75_ms": 8.991169,
+   "piksel": 16777216,
+   "hızlanma": 1.713283321124665,
+   "ns_piksel": 0.48947700858116155
+  },
+  {
+   "görüntü": "büyük 4096×4096",
+   "yöntem": "ref: np.bincount",
+   "medyan_ms": 90.637529,
+   "p25_ms": 88.4336625,
+   "p75_ms": 92.3406095,
+   "piksel": 16777216,
+   "hızlanma": 0.1552291656141685,
+   "ns_piksel": 5.402417719364166
+  },
+  {
+   "görüntü": "büyük 4096×4096",
+   "yöntem": "ref: cv2.calcHist",
+   "medyan_ms": 8.590456,
+   "p25_ms": 8.46812725,
+   "p75_ms": 8.79898975,
+   "piksel": 16777216,
+   "hızlanma": 1.637816199745392,
+   "ns_piksel": 0.512031078338623
+  },
+  {
+   "görüntü": "gürültü 4096×4096",
+   "yöntem": "1 thread – tüm görüntü",
+   "medyan_ms": 10.399584,
+   "p25_ms": 10.28817525,
+   "p75_ms": 10.630518,
+   "piksel": 16777216,
+   "hızlanma": 1.0,
+   "ns_piksel": 0.6198635101318359
+  },
+  {
+   "görüntü": "gürültü 4096×4096",
+   "yöntem": "1 thread – 4 şerit sırayla",
+   "medyan_ms": 10.399502,
+   "p25_ms": 10.24876925,
+   "p75_ms": 10.55038025,
+   "piksel": 16777216,
+   "hızlanma": 1.0000078849929546,
+   "ns_piksel": 0.6198586225509644
+  },
+  {
+   "görüntü": "gürültü 4096×4096",
+   "yöntem": "4 thread – yeni Thread'ler",
+   "medyan_ms": 8.067815,
+   "p25_ms": 7.14872175,
+   "p75_ms": 10.71072325,
+   "piksel": 16777216,
+   "hızlanma": 1.2890211290169644,
+   "ns_piksel": 0.48087924718856806
+  },
+  {
+   "görüntü": "gürültü 4096×4096",
+   "yöntem": "4 thread – hazır havuz",
+   "medyan_ms": 6.082277,
+   "p25_ms": 5.78814175,
+   "p75_ms": 6.3822055,
+   "piksel": 16777216,
+   "hızlanma": 1.7098175568130158,
+   "ns_piksel": 0.36253196001052856
+  },
+  {
+   "görüntü": "gürültü 4096×4096",
+   "yöntem": "ref: np.bincount",
+   "medyan_ms": 90.970511,
+   "p25_ms": 90.1800175,
+   "p75_ms": 92.06882925,
+   "piksel": 16777216,
+   "hızlanma": 0.11431818823134896,
+   "ns_piksel": 5.422264993190765
+  },
+  {
+   "görüntü": "gürültü 4096×4096",
+   "yöntem": "ref: cv2.calcHist",
+   "medyan_ms": 3.914032,
+   "p25_ms": 3.4007525,
+   "p75_ms": 4.097246,
+   "piksel": 16777216,
+   "hızlanma": 2.657000249359229,
+   "ns_piksel": 0.23329448699951172
+  }
+ ]
+}
