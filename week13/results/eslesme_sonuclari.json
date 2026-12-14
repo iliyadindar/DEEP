@@ -1,0 +1,143 @@
+{
+  "izgara_roi_sayisi": 40,
+  "olculer": {
+    "renk RGB / Öklid": {
+      "dogruluk": 0.875,
+      "ort_sira": 0.275
+    },
+    "renk RGB / Kosinüs": {
+      "dogruluk": 0.9,
+      "ort_sira": 0.275
+    },
+    "renk RGB / Kesişim": {
+      "dogruluk": 0.925,
+      "ort_sira": 0.075
+    },
+    "renk RGB / Ki-kare": {
+      "dogruluk": 0.95,
+      "ort_sira": 0.075
+    },
+    "renk RGB / Bhattacharyya": {
+      "dogruluk": 0.925,
+      "ort_sira": 0.125
+    },
+    "renk HSV / Öklid": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    },
+    "renk HSV / Kosinüs": {
+      "dogruluk": 0.975,
+      "ort_sira": 0.025
+    },
+    "renk HSV / Kesişim": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    },
+    "renk HSV / Ki-kare": {
+      "dogruluk": 0.95,
+      "ort_sira": 0.05
+    },
+    "renk HSV / Bhattacharyya": {
+      "dogruluk": 0.95,
+      "ort_sira": 0.075
+    },
+    "LBP / Öklid": {
+      "dogruluk": 0.975,
+      "ort_sira": 0.1
+    },
+    "LBP / Kosinüs": {
+      "dogruluk": 0.975,
+      "ort_sira": 0.1
+    },
+    "LBP / Kesişim": {
+      "dogruluk": 0.975,
+      "ort_sira": 0.025
+    },
+    "LBP / Ki-kare": {
+      "dogruluk": 0.975,
+      "ort_sira": 0.05
+    },
+    "LBP / Bhattacharyya": {
+      "dogruluk": 0.975,
+      "ort_sira": 0.05
+    },
+    "HoG / Öklid": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    },
+    "HoG / Kosinüs": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    },
+    "diğer / Öklid": {
+      "dogruluk": 0.75,
+      "ort_sira": 1.475
+    },
+    "diğer / Kosinüs": {
+      "dogruluk": 0.8,
+      "ort_sira": 1.4
+    },
+    "birleşik / Öklid": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    },
+    "birleşik / Kosinüs": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    },
+    "bizim ölçü S": {
+      "dogruluk": 1.0,
+      "ort_sira": 0.0
+    }
+  },
+  "dayaniklilik": {
+    "yok": {
+      "renk": 0.95,
+      "lbp": 0.975,
+      "hog": 1.0,
+      "diger": 0.825,
+      "S": 1.0,
+      "S_hog3": 1.0
+    },
+    "parlaklık × 1,3": {
+      "renk": 0.8,
+      "lbp": 0.85,
+      "hog": 1.0,
+      "diger": 0.35,
+      "S": 0.95,
+      "S_hog3": 1.0
+    },
+    "parlaklık × 0,7": {
+      "renk": 0.7,
+      "lbp": 0.975,
+      "hog": 1.0,
+      "diger": 0.275,
+      "S": 0.95,
+      "S_hog3": 1.0
+    },
+    "gürültü σ = 15": {
+      "renk": 0.425,
+      "lbp": 0.25,
+      "hog": 0.95,
+      "diger": 0.225,
+      "S": 0.925,
+      "S_hog3": 1.0
+    },
+    "× 0,7 + gürültü": {
+      "renk": 0.1,
+      "lbp": 0.125,
+      "hog": 0.9,
+      "diger": 0.275,
+      "S": 0.725,
+      "S_hog3": 0.95
+    },
+    "ROI 90° döndürülmüş": {
+      "renk": 0.95,
+      "lbp": 0.0,
+      "hog": 0.025,
+      "diger": 0.825,
+      "S": 0.85,
+      "S_hog3": 0.75
+    }
+  }
+}
