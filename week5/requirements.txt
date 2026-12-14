@@ -1,9 +1,7 @@
-# Hafta 5 — sürümler bu notebook'ların kaydedilmiş çalıştırmasında kullanılanlardır (Python 3.13).
-numpy>=2.0
-opencv-python>=4.10        # (kayıtlı çalıştırma: opencv-python-headless 5.1.0)
-matplotlib>=3.8
-numba>=0.60                # 06_cuda: kernel öykünmesi
-cuda-python>=12.0          # 06_cuda: NVRTC derleme kontrolü (GPU gerektirmez)
-# İsteğe bağlı:
-# kagglehub                # 05: HUMS X-ray veri setini indirmek için (Colab)
-# cupy-cuda12x             # 06: GPU bölümü (Colab'da hazır kurulu)
+numpy
+opencv-python
+matplotlib
+jupyter
+ipykernel
+kagglehub
+# Yalnızca 06_cuda.ipynb için, NVIDIA GPU + CuPy: CUDA 13 → pip install cupy-cuda13x, CUDA 12 → pip install cupy-cuda12x

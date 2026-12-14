@@ -1,11 +1,7 @@
-# Kayıtlı çıktılar Python 3.13 ile şu sürümlerle üretildi.
-numpy==2.5.3
-opencv-python==5.1.0.95  # (headless sürüm de olur)
-matplotlib==3.11.2
-numba==0.68.1
-cuda-python  # yalnızca §6.1'deki NVRTC derleme kontrolü için (isteğe bağlı)
-# §6.3 GPU hücresi için: NVIDIA GPU + CuPy (Colab'da hazır gelir; yerelde örn. pip install cupy-cuda12x)
-nbformat
-nbclient
-nbconvert
+numpy
+opencv-python
+matplotlib
+scikit-image
+jupyter
 ipykernel
+# Bölüm 6 (CUDA) için ayrıca NVIDIA GPU ve CUDA Toolkit (nvcc) gerekir; Colab'ın GPU çalışma zamanında hazırdır.

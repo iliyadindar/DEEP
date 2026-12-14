@@ -1,9 +1,0 @@
-numpy>=2.0
-opencv-python-headless>=4.8
-matplotlib>=3.8
-numba>=0.60
-pillow>=10.0
-# Not defterlerini çalıştırmak / yeniden üretmek için:
-jupyter
-nbconvert>=7.0
-ipykernel

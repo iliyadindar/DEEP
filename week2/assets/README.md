@@ -1,14 +1,19 @@
-# Görüntü kaynakları
+# Sample photograph sources
 
-Bu klasördeki iki fotoğraf, scikit-image projesinin örnek veri setinden (sürüm etiketi v0.25.2) değiştirilmeden alınmıştır.
-Not defterleri dosyaları okurken SHA-256 özetlerini `sources.json` ile karşılaştırır; özet tutmazsa çalışma durur.
+These original PNG files were downloaded from the versioned scikit-image web repository. No editing or resampling was applied to the source files.
 
-| Dosya | Boyut (renkli) | Kaynak / emeği geçen | Lisans | SHA-256 |
-|---|---|---|---|---|
-| `astronaut.png` | 512 × 512 | NASA (astronot Eileen Collins portresi) | Kamu malı (public domain) | `88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5` |
-| `coffee.png` | 600 × 400 | Rachel Michetti; Pikolo Espresso Bar'ın izniyle | CC0 1.0 | `cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7` |
+## Astronaut
 
-* İndirme adresleri ve lisans açıklamalarının bağlantıları makine tarafından okunabilir biçimde `sources.json` dosyasındadır.
-* Lisans bilgisinin dayanağı scikit-image belgelerindeki `skimage.data` sayfasıdır (0.25.x sürümü).
-* Görevlerde fotoğraflar `cv2.IMREAD_GRAYSCALE` ile tek kanallı 8 bit gri seviyeye çevrilerek kullanılır; orijinal dosyalar
-  değiştirilmez.
+- Credit: NASA
+- License: Public domain
+- [Original download](https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png)
+- [License documentation](https://scikit-image.org/docs/0.25.x/api/skimage.data.html#skimage.data.astronaut)
+- SHA-256: `88431cd9653ccd539741b555fb0a46b61558b301d4110412b5bc28b5e3ea6cb5`
+
+## Coffee
+
+- Credit: Rachel Michetti, courtesy of Pikolo Espresso Bar
+- License: CC0 1.0
+- [Original download](https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png)
+- [License documentation](https://scikit-image.org/docs/0.25.x/api/skimage.data.html#skimage.data.coffee)
+- SHA-256: `cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7`

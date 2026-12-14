@@ -1,60 +1,90 @@
-# Hafta 6 — Görev 5: Hough Dönüşümü (doğru, çember, eş merkezli çember, CUDA)
+# Digital Image Processing — Week 6: Hough Transform (Hough Dönüşümü)
 
-**Hazırlayan:** Iliya Dindar (20242013101) — bireysel çalışma. Bu görev Aralık 2026'da yapay zekâ (Claude) desteğiyle yeniden yazılmıştır.
+**Group members: Nmertgules and Iliya**
 
-Doğrular ve çemberler önce OpenCV fonksiyonlarıyla, sonra tamamen kendi yazdığım Hough dedektörleriyle bulunur; eş merkezli çemberler oylamanın içinde yakalanır; son olarak doğru oylaması CUDA C++ çekirdeğine taşınır. Ana test görüntüsü, doğruları ve çemberleri kesin bilinen 512×512 sentetik bir görüntüdür (9 doğru: üçgen, −14° döndürülmüş dikdörtgen, eğik şerit; 9 çember: 4 ve 3 halkalı iki "hedef tahtası" + 2 tek disk; σ = 12 gürültü). Böylece her yöntem gerçek değerlerle sayısal olarak karşılaştırılır. Sonda gerçek bir fotoğrafta (Falcon 9, `assets/rocket.jpg`, kamu malı, kaynak `assets/sources.json`) deneme yapılır.
+Doğru, çember ve eş merkezli çember bulma: önce OpenCV fonksiyonlarıyla, sonra tamamen kendi yazdığımız Hough dedektörleriyle; son olarak doğru dönüşümünün oylaması CUDA C++ ile GPU'da paralel yapılır.
 
-![Eş merkezli kümeler](results/05_es_merkezli.png)
+![Görev 5 — eş merkezli kümeler](results/gorev5_es_merkezli.png)
 
 ## Dosyalar
 
 | Dosya | İçerik |
 | --- | --- |
-| [hough_odev.ipynb](hough_odev.ipynb) | Bütün maddeler; açıklamalar ve kod yorumları Türkçe, çıktılarıyla kaydedildi |
-| [hough_odev.py](hough_odev.py) | Notebook'un birebir aynı kodu, düz Python (percent formatı, `python hough_odev.py` ile baştan sona çalışır) |
-| [cuda/hough_dogru_oyla.cu](cuda/) | Madde 6'nın CUDA C++ çekirdeği (notebook tarafından yazılır) ve NVRTC'nin ürettiği PTX (`hough_dogru_oyla.ptx`) |
-| [results/](results/) | Bütün şekiller ve tablolar: `00_*` kenar çıkarma, `01_*` OpenCV doğruları, `02_*` kendi doğru dedektörü (**`02_akumulator_log.png`**: log ölçekli oylama matrisi), `03_*` HoughCircles, `04_*` kendi 3B çember dedektörü, `05_*` eş merkezli kümeler, `06_sureler.png`, `07_*` gerçek fotoğraf, `08_ozet_tablo.md`, `sureler.json` |
-| [requirements.txt](requirements.txt) | Kullanılan sürümler |
+| [hough_odev.ipynb](hough_odev.ipynb) · [Colab](https://colab.research.google.com/github/iliyadindar/DEEP/blob/main/week6/hough_odev.ipynb) | Bütün görevler; açıklamalar ve kod yorumları Türkçe, çıktılarıyla kaydedildi |
+| [hough_odev.html](hough_odev.html) | Notebook'un HTML çıktısı (`jupyter nbconvert --to html`) |
+| [results/](results/) | Notebook'un kaydettiği sonuç görüntüleri (Görev 2'nin oylama matrisi dahil) |
 
-## Değerlendirme maddeleri
+## Görevler
 
-| Madde | Puan | Nerede | Ne yapıldı |
-| --- | --- | --- | --- |
-| 1 | 15 | `hough_odev` §0.2, §1 | Gauss 5×5 → **Canny 50/150** → kenar görüntüsüne **median** (3×3 kalınlaştır → 5×5 median → ince Canny için maske; doğrudan 3×3 median kenarların %72,4'ünü siliyor, bu yöntem %0; yapay tuz deneyinde sahte piksellerin %95'i silinip gerçek kenarların %100'ü korunuyor). `cv2.HoughLines` (ρ=1, θ=1°, eşik 60; sonsuz doğrular **kırmızı**) ve `cv2.HoughLinesP` (eşik 40, minLineLength 30, maxLineGap 5; parçalar **yeşil**); her parametre açıklandı, eşik taraması (40–120), gerçek değerle eşleştirme |
-| 2 | 15 | `hough_odev` §2 | cos/sin tabloları **bir kez**; kenar pikselleri × θ üzerinde **açık saf Python oylama döngüsü** (1451 × 180 (ρ, θ) matrisi); NumPy sürümüyle 0 fark, OpenCV `HoughLinesWithAccumulator` ile 266 hücrede en çok ±1; matris **log ölçekli resim** olarak kaydedildi (`02_akumulator_log.png`, yorumlu hâli `02_akumulator_yorumlu.png`) ve yorumlandı; eşik 60 + 3×3 yerel maksimum + görüntü uzayında "aynı kenar" bastırması; çizim; gerçek değerle karşılaştırma: 9/9, 0 tekrar, 0 yanlış |
-| 3 | 15 | `hough_odev` §3 | Canny + median kenar haritası; `cv2.HoughCircles` girdisi 5×5 median gri (neden ikili kenar haritası olmadığı açıklandı ve ölçüldü); `dp`, `minDist`, `param1`, `param2`, `minRadius`, `maxRadius` tek tek açıklandı, minDist × param2 taraması; çemberler **yeşil**, merkezler **kırmızı** |
-| 4 | 15 | `hough_odev` §4 | 720'lik açı tablosu bir kez; yarıçap başına tekrarsız oy şablonu; 3B matris **`A[r, b, a]`** (81 × 512 × 512); piksel × yarıçap × açı **açık döngüsü** (Numba); aynı fonksiyonun saf Python hâli (`py_func`) ve `np.bincount` vektörize sürümüyle **0 farklı hücre**; oy oranı A/T(r) ≥ 0,5 + 3B yerel maksimum; çizim (sarı çember, mor merkez); 9/9, 0 yanlış, merkez ve yarıçap hatası 0 px |
-| 5 | 15 | `hough_odev` §5 | Gradyan yönlü oylama; **aynı döngüde** her oy hem `A[r,b,a]`'ya hem ortak merkez haritasına `C[b,a] += 1/(2πr)` eklenir (C = Σ_r A[r]/(2πr) farkı 1,3·10⁻¹⁴); C tek-halka kalibrasyonuyla "halka eşdeğeri"ne çevrilir; ≥ 1,7 → eş merkezli küme; yarıçaplar A'nın profilinden. Sonuç: 2/2 küme (3,89 ve 3,06 halka eşdeğeri), 7/7 halka, tek diskler (1,34 ve 1,23) doğru biçimde elendi; gruplar ayrı renklerle çizildi |
-| 6 | 25 | `hough_odev` §6.0–§6.4 | CUDA C++ çekirdeği (CuPy `RawModule`): **kenar pikseli başına bir thread**, **`atomicAdd`**, cos/sin **`__constant__`** bellekte, FMA'sız `double` (`__dmul_rn`/`__dadd_rn`) ile CPU'yla birebir yuvarlama. NVRTC (`compute_75`) derlemesi başarılı; PTX'te `atom.global.add.u32`, `ld.const.f64`, FMA yok. Thread algoritmasının Numba emülasyonu, iki farklı blok sırasıyla CPU döngüsüne göre **0 farklı hücre**. Süre tablosu: CPU döngü / NumPy / Numba / GPU kopyalı / GPU yalnız çekirdek (**GPU satırları Colab T4'te çalıştırılınca dolar**) |
-| ek | — | §7, §8 | Gerçek fotoğrafta doğrular (OpenCV ve kendi dedektörüm); OpenCV ve kendi uygulamalarım için gerçek değerlere göre özet tablo |
+| Görev | Yapılan işlem |
+| --- | --- |
+| 1 | Canny → median filtre → `cv2.HoughLines` (mavi, sonsuz doğrular) ve `cv2.HoughLinesP` (turuncu, parçalar) |
+| 2 | Kendi Hough doğru dedektörümüz: sin/cos tabloları bir kez hesaplanır, kenar pikselleri üzerinde açık döngüyle (ρ, θ) oylaması, oylama matrisi resim olarak kaydedilir, eşik + tepe bastırma ile doğrular |
+| 3 | Canny → median filtre → `cv2.HoughCircles` (mavi) |
+| 4 | Kendi Hough çember dedektörümüz: 3B oylama matrisi `[r, b, a]`, sin/cos tablosundan oy şablonu, açık oylama, oy oranı eşiği; yarıçap dilimleri görüntü olarak |
+| 5 | Kendi eş merkezli çember dedektörümüz: eş merkezlilik **oylamanın içinde** yakalanır (aşağıda) |
+| 6 | Hough doğru oylaması CUDA ile: `%%writefile` + `nvcc`, kenar pikseli başına thread, `atomicAdd`, sin/cos tabloları `__constant__` bellekte; CPU sonucuyla birebir karşılaştırma ve süre ölçümü |
+| 7 | Kendi fotoğrafınız üzerinde deneme (yüklenmezse scikit-image `coins` fotoğrafı) |
+
+Test görüntüsü sentetiktir (512 × 512, σ = 10 gürültü): 9 doğru (dikdörtgen, üçgen, şerit), 2 eş merkezli küme (4 ve 3 halka) ve 2 tek disk, toplam 9 çember. Gerçek değerler bilindiği için her yöntem Bölüm 8'de bunlarla karşılaştırılır.
 
 ## Çalıştırma
 
-```
-pip install -r requirements.txt
-python hough_odev.py          # şekiller results/ altına, CUDA kaynağı cuda/ altına yazılır
-```
+**Colab:** yukarıdaki Colab bağlantısını açın, *Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU* seçip *Tümünü çalıştır*. İlk hücre kütüphaneleri kontrol eder, `nvidia-smi` ve `nvcc --version` çıktılarını gösterir. Kendi fotoğrafınızı denemek için Bölüm 0.2'deki hücrede `FOTOGRAF_YUKLE = True` yapın.
 
-ya da notebook'u Jupyter'de açıp **Run All** (çıktılarıyla kaydetmek için `python -m nbconvert --to notebook --execute --inplace hough_odev.ipynb`). Notebook `week6` klasöründen çalıştırılır; `assets/rocket.jpg` yoksa kaynak adresinden indirilir. 4 çekirdekli CPU'da toplam ≈ 40 s sürer.
+**Kendi bilgisayarınızda:** `pip install -r week6/requirements.txt`; Bölüm 6 için NVIDIA GPU ve CUDA Toolkit (`nvcc`) gerekir. Notebook `week6` klasöründen çalıştırılır; sonuç görüntülerini `results/`, CUDA ara dosyalarını `outputs/` (git dışı) altına yazar.
 
-**GPU (Madde 6):** §6.3 yalnızca `cupy` kurulu ve NVIDIA GPU varsa çalışır, yoksa `GPU bulunamadı — bu bölüm Colab T4 üzerinde çalıştırılmalı` yazıp atlar. Kayıtlı çıktılar GPU'suz bir makinede üretildi; GPU ölçümleri için notebook'u Colab'da açın, *Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU* seçip *Tümünü çalıştır* (CuPy ve Numba Colab'da hazırdır; `assets/` klasörünün notebook'un yanında olması ya da internet erişimi gerekir).
+Kaydedilen çıktılar WSL2 Ubuntu 24.04 üzerinde, NVIDIA RTX 5070 Ti (compute capability 12.0) ve CUDA 13.0 ile, Python 3.12 + OpenCV 5.0.0 kullanılarak üretildi. Görev 1–5'in tespitleri OpenCV 4.13 ile de karşılaştırıldı ve aynı çıktı. Süreler makineye göre değişir (Colab T4'te farklı olur).
 
-## Temel sonuçlar
+## Sonuçlar
 
-Sentetik görüntüde (9 doğru, 9 çember), kayıtlı çalıştırmadan (`results/08_ozet_tablo.md`; süreler bu makinenin CPU'sunda, ısınmadan sonra medyan, çalıştırmadan çalıştırmaya biraz oynar):
+**Kenar çıkarma (Canny → median).** Canny'nin kenarları 1 piksel kalınlığındadır; 3×3 median doğrudan uygulanırsa bir çizgi üzerindeki 9 pikselin yalnızca 3'ü beyaz olduğundan kenar silinir: 5.212 kenar pikselinden 1.237'si kaldı (%76 kayıp). Bu yüzden median filtre üç adımda uygulandı: kenarları 3×3 kalınlaştır → 5×5 median → sonucu ince Canny kenarları için maske olarak kullan. Bu yöntem hiçbir gerçek kenarı silmez ve yalnızca 1–2 piksellik kırıntıları temizler (sentetik görüntüde 0, `coins` fotoğrafında 4 piksel).
 
-| Tür | Yöntem | Bulunan / gerçek | Tekrar | Yanlış | Hata | Süre (ms) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Doğru | `cv2.HoughLines` (eşik 60) | 9/9 | 8 | 2 | 0,24° / 0,37 px | 2,2 |
-| Doğru | `cv2.HoughLinesP` | 9/9 | 14 parça | 0 | kenarların %96'sı kapsandı | 4,0 |
-| Doğru | Kendi (Python döngüsü + tepe bastırma) | 9/9 | 0 | 0 | 0,24° / 0,37 px | 133 |
-| Doğru | Kendi, CUDA çekirdeği | emülasyonda matris CPU ile aynı (0 fark) | | | | GPU'da ölçülecek |
-| Çember | `cv2.HoughCircles` (minDist 50, param2 20) | 4/9 | — | 0 | merkez 0,71 px / r 0,27 px | 3,5 |
-| Çember | Kendi 3B `[r, b, a]` (Numba döngüsü) | 9/9 | — | 0 | 0 px / 0 px | 760 |
-| Eş merkezli | Kendi (oylama içinde C haritası) | 7/7 halka, 2/2 küme | — | 0 | 0 px / 0 px | 167 |
+**Doğrular (Görev 1, 2, 6).**
 
-* **Doğrular:** oylama matrisim OpenCV'ninkiyle (yalnızca 3 hücrede ±1, float/double tablo farkı) aynı; fark tepe seçiminde. OpenCV'nin 4-komşuluk kuralı aynı kenar için tekrarlar veriyor; eşik taraması tek bir eşikle hem tam hem tekrarsız sonuç alınamadığını gösteriyor (eşik 80'de 7/9 ve hâlâ 3 tekrar). Görüntü uzayında tanımlanan "aynı kenar" bastırması 9 doğruyu tekrarsız buluyor.
-* **Çemberler:** `HoughCircles` her merkez için tek yarıçap seçtiğinden eş merkezli kümelerden yalnızca birer halka döndürüyor (4/9). 3B oylama 9/9; bedeli 81 MB matris ve ≈ 0,7–0,9 s.
-* **Eş merkezli:** C haritası halka sayısını doğrudan veriyor (A kümesi 3,89 ≈ 4, B kümesi 3,06 ≈ 3); tek diskler 1,7 eşiğinin altında.
-* **CUDA:** CPU tarafında saf Python döngüsü ≈ 130–165 ms, NumPy ≈ 8–13 ms, Numba (tek çekirdek) ≈ 2,5–3 ms (`results/sureler.json`). GPU satırları (kopyalı ve yalnız çekirdek) Colab T4'te çalıştırıldığında `06_sureler.png` ve tabloya eklenir.
-* **Gerçek fotoğraf:** kendi dedektörüm 13 doğru (7 dikeye yakın: roket gövdesi ve kule bacakları; 6 yataya yakın: ufuk/rampa), `cv2.HoughLines` aynı eşikte 76 (çoğu tekrar), `HoughLinesP` 11 parça.
+| Yöntem | Bulunan (9 gerçek doğru) | Tekrar | Süre |
+| --- | --- | --- | --- |
+| `cv2.HoughLines` (eşik 65) | 9/9 | 9 | 1,7 ms |
+| `cv2.HoughLinesP` | 9/9 | 4 (bölünmüş parça) | 6,5 ms |
+| Kendi dedektörümüz (Görev 2, saf Python) | 9/9 | 0 | 312 ms |
+| Aynı oylama, CUDA kernel (Görev 6) | 9/9 | 0 | 0,14 ms |
+
+`HoughLines` bir hücreyi yalnızca 4 komşusundan büyükse doğru saydığı için aynı kenara komşu hücrelerden tekrarlı doğrular döndürür; eşik 80'e çıkınca tekrarlar 3'e iner ama dikdörtgenin iki kısa kenarı kaybolur (7/9). Kendi dedektörümüz tepe bastırma (±10 ρ hücresi, ±3°) uyguladığı için dokuz doğruyu tekrarsız bulur.
+
+![Görev 1](results/gorev1_opencv_dogrular.png)
+
+![Görev 2](results/gorev2_dogrular.png)
+
+[Görev 2 oylama matrisi](results/gorev2_akumulator.png) log ölçekli, `Blues` renk haritalı ve tam çözünürlüklüdür (1.451 ρ satırı; θ sütunları 4 piksel genişliğinde).
+
+**Çemberler (Görev 3, 4).** `cv2.HoughCircles` dokuz çemberden 4'ünü buldu: her merkez için tek yarıçap seçtiği ve `minDist` yakın merkezleri bastırdığı için eş merkezli kümelerin her birinden yalnızca bir halka döner. Kendi 3B (a, b, r) dedektörümüz dokuz çemberin hepsini merkezde 0, yarıçapta en fazla 1 piksel hatayla buldu (81 × 512 × 512 oylama matrisi, 2,3 s). Oylamanın iç satırı NumPy ile yazıldı; aynı oylamanın tamamen döngülü hali küçük bir parçada birebir aynı matrisi verir.
+
+![Görev 3](results/gorev3_opencv_cemberler.png)
+
+![Görev 4](results/gorev4_cemberler.png)
+
+**Eş merkezli çemberler (Görev 5).** Önce çember bulup sonra merkezlerine göre gruplamak yerine eş merkezlilik oylamanın içinde yakalandı:
+
+1. Her kenar pikseli, merkezi yalnızca **gradyan doğrultusu** üzerinde arar: (a, b) = (x, y) ∓ r·(cos φ, sin φ), r = 15…95; cos φ ve sin φ tablodan okunur.
+2. Her oy hem 3B matrise `A[r, b, a]` hem de aynı döngüde **ortak merkez haritasına** `C[b, a]` eklenir; C'deki ağırlık 1 / 2πr olduğu için her tam halka merkezine, büyüklüğünden bağımsız olarak, aynı katkıyı yapar. C'nin değeri o merkezi paylaşan halka sayısıyla büyür.
+3. C'nin eşiği geçen tepeleri küme merkezleridir; halkaların yarıçapları o merkezdeki `A[:, b, a]` sütunundan okunur.
+
+| Merkez | C desteği (3×3) | Bulunan yarıçaplar | Gerçek |
+| --- | --- | --- | --- |
+| (350, 340) | 9,21 | 21, 44, 68, 91 | 21, 44, 67, 90 |
+| (105, 375) | 8,05 | 18, 38, 57 | 18, 37, 56 |
+| (470, 255) tek disk | 3,04 (< 4,0 eşik) | — | 28 |
+| (225, 241) tek disk | 1,80 (< 4,0 eşik) | — | 35 |
+
+**CUDA (Görev 6).** GPU'nun oylama matrisi Görev 2'deki CPU matrisiyle birebir aynıdır (261.180 hücrenin hiçbiri farklı değil). Bunun için GPU'da da `double` kullanıldı, tablolar CPU'dan aynen kopyalandı, ρ yuvarlaması iki tarafta da `floor(v + 0.5)` ve derleme `-fmad=false` ile yapıldı (FMA, ara çarpımı yuvarlamadığı için sınırdaki bir ρ'yu komşu hücreye düşürebilirdi).
+
+| Yöntem | Süre | Saf Python döngüsüne göre |
+| --- | --- | --- |
+| CPU, saf Python döngüsü (Görev 2) | 312 ms | 1× |
+| CPU, NumPy (vektörize) | 8,2 ms | 38× |
+| GPU, kopyalamalar dahil | 0,79 ms | 396× |
+| GPU, yalnızca kernel (100 çalıştırma ortalaması) | 0,14 ms | 2205× |
+
+![Görev 6 — süreler](results/gorev6_sureler.png)
+
+Özet: OpenCV fonksiyonları hız ve kullanım kolaylığında önde. Kendi uygulamalarımız oylama adımını görünür kılıyor ve OpenCV'nin yapmadığı iki şeyi yapıyor: tepe bastırma ile tekrarsız doğrular ve aynı merkezdeki bütün halkaları bulmak.
