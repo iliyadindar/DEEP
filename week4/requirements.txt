@@ -1,0 +1,8 @@
+# Hafta 4 — kaydedilen notebook çıktılarında kullanılan sürümler (Python 3.13, yalnız CPU).
+numpy==2.5.3
+opencv-python-headless==5.1.0.95
+matplotlib==3.11.2
+numba==0.68.1          # isteğe bağlı: yalnızca 05_log_canny §3.3 (hızlandırılmış Canny); yoksa o bölüm atlanır
+# notebook'ları çalıştırmak/çıktılarıyla kaydetmek için:
+ipykernel==7.4.0
+nbconvert==7.18.0

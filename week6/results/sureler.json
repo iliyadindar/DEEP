@@ -1,0 +1,13 @@
+{
+  "cv2.HoughLines": 2.1611639999719046,
+  "cv2.HoughLinesP": 4.031500999644777,
+  "Kendi doğru (Python döngüsü)": 131.4163560000452,
+  "Kendi doğru (NumPy)": 11.91275900009714,
+  "Tepe bulma": 1.7037830002664123,
+  "cv2.HoughCircles": 3.4752299998217495,
+  "Kendi çember (Numba döngüsü)": 683.3212510000521,
+  "Kendi çember (vektörize)": 2482.4246900002436,
+  "Tepe bulma (çember)": 76.81768300017211,
+  "Kendi eş merkezli (Numba)": 167.34754000026442,
+  "CPU Numba (tek çekirdek, emülasyon)": 2.9111640001246997
+}

@@ -1,6 +1,8 @@
 # Digital Image Processing
 
-**Group members: Nmertgules and Iliya**
+**Weeks 2–6:** rewritten individually by Iliya Dindar (20242013101) in December 2026, with AI (Claude) assistance, for resubmission. Each of these week folders has an `OBJECTION.md` with the grading points and evidence.
+
+**Other weeks:** group work (Nmertgules and Iliya), unchanged.
 
 Each week's assignments, README, results, and available output figures are kept in that week's own folder. Open the corresponding README for task descriptions, execution instructions, and results.
 
