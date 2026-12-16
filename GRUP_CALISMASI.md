@@ -10,7 +10,7 @@
 |---|---|---|
 | G1 Quantizasyon | −8,31 | 55,42 |
 | G2 Uzamsal filtreler | −15 | 100 |
-| G3 Kenar tespiti | −6,9 | 46 (itirazlarla 80) |
+| G3 Kenar tespiti | −6,9 | 46 (itirazlarla 83,33) |
 | G4 Renk uzayları | −14,7 | 98 |
 | G5 Hough | −14,85 | 99 |
 | G6 FFT | −13,28 | 88,5 |

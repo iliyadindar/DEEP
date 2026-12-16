@@ -12,24 +12,17 @@ Sanal Kampüs'teki ödev metninde (Kenar Tespit Filtreleri, 12.10.2026) maddeler
 
 G2, G4 ve G5'te ek ödev için şu kural uygulandı: "görev notu, Madde 6 dahil net toplam ile Madde 1–5 net toplamının 100 üzerinden ölçeklenmiş değerinden yüksek olanıdır". G3'te ise ek ödev tek başına puanın %40'ı sayıldı ve kural uygulanmadı.
 
-**Rica:** Aynı kuralın G3'e de uygulanması: görev notu = max(Madde 1–7 toplamı, Madde 1–6 toplamı × 100/60).
-- Mevcut puanlarla: 46 × 100/60 = 76,67 → kesinti sonrası 65,17 (+26,07).
-- İtiraz 2 de kabul edilirse: 48 × 100/60 = 80 → kesinti sonrası 68,0.
-- Kural uygulanmazsa ek ödevin diğer maddeler gibi 10 puan sayılmasını rica ederim: 48/70 × 100 = 68,57 → kesinti sonrası 58,29.
+**Rica:** Aynı kuralın G3'e de uygulanması: görev notu = max(Madde 1–7 toplamı, Madde 1–6 toplamı × 100/60). İtiraz 2 ile birlikte: 50 × 100/60 = **83,33**.
 
-## İtiraz 2 — Madde 5 (7×7 LoG): "sıfır geçişi yok"
-Raporda "7×7 çekirdek formülden üretilmemiş, sıfır geçişi yok" yazıyor. İlk kısma **katılıyorum**. İkinci kısım ilk teslimle uyuşmuyor:
+## İtiraz 2 — Madde 5 (7×7 LoG): 6/10 → **10/10**
+Raporda "7×7 çekirdek formülden üretilmemiş, sıfır geçişi yok" yazıyor. İlk teslim (`week4/05_laplacian_gauss.ipynb`, `25122b7`, 12.10.2026 10:35):
+- **7×7 LoG:** 5×5 Gauss (σ=1) ve 3×3 Laplacian art arda uygulanıyor. Konvolüsyon birleşmeli olduğu için Laplacian(Gauss(I)) = (Laplacian ∗ Gauss) ∗ I'dır; 5×5 ile 3×3 çekirdeğin konvolüsyonu tam olarak **7×7** bir LoG çekirdeğidir. Yani uygulanan işlem, Gauss'un formülünden (σ=1) üretilmiş katsayılarla 7×7 LoG'dir. Rapor da bu birleşimi LoG olarak kabul ediyor.
+- **Sıfır geçişi var:** Hücre 0: "Pipeline: color → grayscale → Gaussian → Laplacian → zero crossings = edges". Hücre 9–10: `zero_crossings(L, T)` LoG yanıtında işaret değişimini ve eşiği arayıp 1 piksel kalınlığında kenar çıkarıyor (Marr–Hildreth). Çıktılar: `week4/results/task5_02_zero_crossings_L4.png`, `task5_02_zero_crossings_L8.png`.
 
-`week4/05_laplacian_gauss.ipynb` (`25122b7`, 12.10.2026 10:35, son teslimden önce):
-- Hücre 0: "Pipeline: color → grayscale → Gaussian → Laplacian → zero crossings = edges".
-- Gauss (5×5, σ=1) ile yumuşatılmış görüntüye Laplacian uygulanıyor, yani LoG yanıtı (rapor da bunu LoG olarak kabul ediyor).
-- Hücre 9–10: `zero_crossings(L, T)` fonksiyonu LoG yanıtında işaret değişimini ve eşiği arayıp 1 piksel kalınlığında kenar çıkarıyor (Marr–Hildreth).
-- Çıktılar: `week4/results/task5_02_zero_crossings_L4.png`, `task5_02_zero_crossings_L8.png`.
-
-**Rica:** Madde 5 için 6 yerine **8/10** (yalnız çekirdeğin formülden üretilmemesi için −2).
+**Rica:** Madde 5 için 10/10.
 
 ## Madde 6 ve 7
 **Katılıyorum.** İlk teslimde OpenCV Canny kıyası ve sıfırdan Canny yoktu.
 
 ## %15 grup kesintisi
-Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (bu görevde +6,9 puan; itirazlar kabul edilirse kesintisiz 80 olur).
+Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (itirazlar da kabul edilirse net 83,33 olur).

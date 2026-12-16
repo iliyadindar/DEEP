@@ -14,4 +14,4 @@ Ham 99 → grup kesintisi sonrası **84,15**.
 **Katılıyorum.** Tam puan.
 
 ## %15 grup kesintisi
-Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (bu görevde +14,85 puan; net 99 olur).
+Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (Madde 3 talebi de kabul edilirse net 100 olur).
