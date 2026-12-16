@@ -1,23 +1,21 @@
-# Değerlendirme İtirazı — Görev 1: Quantizasyon ve Histogram (Hafta 2)
+# İtiraz (2. tur) — Görev 1: Quantizasyon ve Histogram (Hafta 2)
 
 **Öğrenci:** Iliya Dindar (20242013101) — GitHub: iliyadindar
 
-Bu dosya, 14.12.2026 tarihli değerlendirme raporuna ilişkin görüşlerimi ve kanıtlarını içerir. Bu klasördeki çözümler Aralık 2026'da, Dr. Ulaş Vural ile görüştükten sonra, yapay zekâ (Claude) desteğiyle bireysel olarak yeniden yazılmıştır. Aşağıdaki tarih ve commit bilgileri `main` dalındaki **ilk teslimin** geçmişine aittir; `git log` ve `git diff` ile doğrulanabilir.
+Bu dosya, Revizyon 1 değerlendirme raporuna (Aralık 2026) ikinci itirazımı ve kanıtlarını içerir. İtiraz yalnızca `main` dalındaki **ilk teslimin** kodu hakkındadır; aşağıdaki commit ve tarihler o geçmişe aittir ve `git log` / `git show <commit>:<dosya>` ile doğrulanabilir. Bu daldaki (PR #11) yeniden yazılmış kod puanlama için değil, yalnızca bilgi içindir.
 
-## Rapordaki puan
-Ham 27 → net 22.95 (grup kesintisi %15 dahil).
+## Revizyon 1 puanı
+Ham 56 → gecikme sonrası 55,42 → grup kesintisi sonrası **47,11**.
 
-## Görüşüm
-**Katılıyorum.** İlk teslimde (18bc772, af01402, 709c90c — 28.09.2026) 6 bit / 64 seviye quantizasyon, dört çeyreğin ayrı thread'lerde işlenmesi, paralel histogram ve 0.75·p / 0.75·p+20 dönüşümlerinin karşılaştırması eksikti.
-
-## Bu dalda yapılanlar
-| Madde | Puan | Dosya |
+## Madde bazında görüşüm
+| Madde | Puan | Görüşüm |
 |---|---|---|
-| 1 — 6 bit (64 seviye) quantizasyon | 15 | `01_quantization_6bit` |
-| 2 — 4 çeyrek, her biri ayrı thread, farklı parlaklık | 20 | `02_quadrant_threads` |
-| 3 — 1 thread vs 4 thread süre | 15 | `02_quadrant_threads` |
-| 4 — Thread'lerle paralel histogram | 20 | `03_parallel_histogram` |
-| 5 — Histogram 1 vs 4 thread süre | 15 | `03_parallel_histogram` |
-| 6 — 0.75·p ve 0.75·p+20 karşılaştırması | 15 | `04_linear_transforms` |
+| 1 — 6 bit quantizasyon | 9/15 | **Katılıyorum.** İlk teslimde 64 yerine 2/4/8/16 seviye vardı. |
+| 2 — 4 çeyrek, ayrı thread | 3/20 | **Katılıyorum.** İşlem sıralıydı. |
+| 3 — 1/4 thread süre | 6/15 | **Katılıyorum.** `week3/4_thread` tablosundaki ölçüm parlaklık işlemi için değildi. |
+| 4 — Paralel histogram | 17/20 | **Katılıyorum.** `week3/4_thread/test_cpu.py` histogramı doğrudan değil, OpenCV çıktısı üzerinden dolaylı doğruluyor. |
+| 5 — Histogram süre | 12/15 | **Katılıyorum.** `cpu_parallel.py` görev 2, histogram ve eşitlemeyi birlikte ölçüyor. |
+| 6 — 0.75·p ve 0.75·p+20 | 9/15 | **Katılıyorum.** Yalnız 0.75·p+20 vardı. |
 
-Her notebook'un aynı işi yapan bir `.py` karşılığı vardır.
+## %15 grup kesintisi
+Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (bu görevde +8,31 puan; net 55,42 olur).

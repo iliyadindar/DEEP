@@ -1,16 +1,14 @@
-# Değerlendirme İtirazı — Görev 2: Uzamsal Filtreler (Hafta 3)
+# İtiraz (2. tur) — Görev 2: Uzamsal Filtreler (Hafta 3)
 
 **Öğrenci:** Iliya Dindar (20242013101) — GitHub: iliyadindar
 
-Bu dosya, 14.12.2026 tarihli değerlendirme raporuna ilişkin görüşlerimi ve kanıtlarını içerir. Bu klasördeki çözümler Aralık 2026'da, Dr. Ulaş Vural ile görüştükten sonra, yapay zekâ (Claude) desteğiyle bireysel olarak yeniden yazılmıştır. Aşağıdaki tarih ve commit bilgileri `main` dalındaki **ilk teslimin** geçmişine aittir; `git log` ve `git diff` ile doğrulanabilir.
+Bu dosya, Revizyon 1 değerlendirme raporuna (Aralık 2026) ikinci itirazımı ve kanıtlarını içerir. İtiraz yalnızca `main` dalındaki **ilk teslimin** kodu hakkındadır; aşağıdaki commit ve tarihler o geçmişe aittir ve `git log` / `git show <commit>:<dosya>` ile doğrulanabilir. Bu daldaki (PR #11) yeniden yazılmış kod puanlama için değil, yalnızca bilgi içindir.
 
-## Rapordaki puan
-Ham 90 → net 76.5. Madde 1–5 tam puan; Madde 6 (ek ödev) 25 üzerinden 15: CUDA sürümü yoktu.
+## Revizyon 1 puanı
+Ham 90 → CUDA kuralıyla 100 → grup kesintisi sonrası **85**.
 
-## Görüşüm
-**Katılıyorum.** İlk teslimde (7361fff, 693151d, 5aca83b — 05.10.2026) 4 thread sürümü vardı, CUDA sürümü yoktu.
+## Madde bazında görüşüm
+**Katılıyorum.** Madde 1–5 tam puan; CUDA kuralı uygulandı. Bu görevde tek itirazım grup kesintisi.
 
-## Bu dalda yapılanlar
-- Madde 1–5 sıfırdan yeniden yazıldı (`01_dogrusal_olcekleme` … `05_medyan_filtre`), her biri OpenCV ile 0 fark gösteriyor.
-- Madde 6a: beş görevin 4 thread sürümü ve 1/4 thread süre tablosu (`06_dort_thread`).
-- Madde 6b: beş görevin **CUDA C++** sürümü (`07_cuda`, CuPy RawModule). Çekirdekler NVRTC ile derlendi; GPU hücreleri Colab T4 üzerinde çalıştırılmalıdır.
+## %15 grup kesintisi
+Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (bu görevde +15 puan; net 100 olur).

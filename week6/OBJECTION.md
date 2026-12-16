@@ -1,14 +1,17 @@
-# Değerlendirme İtirazı — Görev 5: Hough Transform (Hafta 6)
+# İtiraz (2. tur) — Görev 5: Hough Transform (Hafta 6)
 
 **Öğrenci:** Iliya Dindar (20242013101) — GitHub: iliyadindar
 
-Bu dosya, 14.12.2026 tarihli değerlendirme raporuna ilişkin görüşlerimi ve kanıtlarını içerir. Bu klasördeki çözümler Aralık 2026'da, Dr. Ulaş Vural ile görüştükten sonra, yapay zekâ (Claude) desteğiyle bireysel olarak yeniden yazılmıştır. Aşağıdaki tarih ve commit bilgileri `main` dalındaki **ilk teslimin** geçmişine aittir; `git log` ve `git diff` ile doğrulanabilir.
+Bu dosya, Revizyon 1 değerlendirme raporuna (Aralık 2026) ikinci itirazımı ve kanıtlarını içerir. İtiraz yalnızca `main` dalındaki **ilk teslimin** kodu hakkındadır; aşağıdaki commit ve tarihler o geçmişe aittir ve `git log` / `git show <commit>:<dosya>` ile doğrulanabilir. Bu daldaki (PR #11) yeniden yazılmış kod puanlama için değil, yalnızca bilgi içindir.
 
-## Rapordaki puan
-Ham 99 → net 84.15. Madde 3: 15 üzerinden 14 (çember merkezi çemberle aynı renkte).
+## Revizyon 1 puanı
+Ham 99 → grup kesintisi sonrası **84,15**.
 
-## İtiraz — Madde 3
-Ödev metni "çemberleri resim üzerine farklı bir renkle çizin" diyor, merkez için ayrı renk istemiyor. İlk teslimde (`f9543fe`, 02.11.2026, son teslim 09.11.2026) çemberler resimden farklı renkte (mavi) çizildi. **Bu 1 puanın iadesini rica ederim.**
+## Madde 3 (−1, merkez çemberle aynı renkte)
+`week6/hough_odev.ipynb` (`f9543fe`, 02.11.2026) hücre 23 ödev metnini aynen alıntılıyor: "…Opencv Hough Circles fonksiyonu ile test edin ve **çemberleri resim üzerine farklı bir renkle çizin**." Çemberler resimden farklı renkte (mavi) çizildi. Merkezin ayrı renkte çizilmesi ödev metninde yok; yalnız paylaşılmayan rubrikte geçiyor. Küçük bir talep olarak 15/15 rica ederim (+0,85).
 
-## Bu dalda yapılanlar
-Tüm görev `hough_odev` içinde yeniden yazıldı. Merkezler çemberlerden farklı renkte (çember yeşil, merkez kırmızı) çiziliyor.
+## Diğer maddeler
+**Katılıyorum.** Tam puan.
+
+## %15 grup kesintisi
+Bu görevde de grup kesintisi uygulandı. Grup çalışmamız baştan beri açıkça yazılıydı ve hocamız bunu biliyordu. Ayrıntılar ve kanıtlar: [`GRUP_CALISMASI.md`](../GRUP_CALISMASI.md). **Kesintinin kaldırılmasını rica ederim** (bu görevde +14,85 puan; net 99 olur).
