@@ -22,3 +22,4 @@ Each week's assignments, README, results, and available output figures are kept 
 | 11 | [week11](week11/) | [Week 11 README](week11/README.md) |
 | 12 | [week12](week12/) | [Week 12 README](week12/README.md) |
 | 13 | [week13](week13/) | [Week 13 README](week13/README.md) |
+| 14 | [week14](week14/) | [Week 14 README](week14/README.md) |
