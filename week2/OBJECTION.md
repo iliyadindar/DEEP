@@ -2,7 +2,7 @@
 
 **Öğrenci:** Iliya Dindar (20242013101) — GitHub: iliyadindar
 
-Bu dosya, Revizyon 1 değerlendirme raporuna (Aralık 2026) ikinci itirazımı ve kanıtlarını içerir. İtiraz yalnızca `main` dalındaki **ilk teslimin** kodu hakkındadır; aşağıdaki commit ve tarihler o geçmişe aittir ve `git log` / `git show <commit>:<dosya>` ile doğrulanabilir. PR #11'deki yeniden yazılmış kod puanlama için değil, yalnızca bilgi içindir.
+Bu dosya, Revizyon 1 değerlendirme raporuna (Aralık 2026) ikinci itirazımı ve kanıtlarını içerir. İtiraz yalnızca `main` dalındaki **ilk teslimin** kodu hakkındadır; aşağıdaki commit ve tarihler o geçmişe aittir ve `git log` / `git show <commit>:<dosya>` ile doğrulanabilir. Bu daldaki (PR #11) yeniden yazılmış kod puanlama için değil, yalnızca bilgi içindir.
 
 ## Revizyon 1 puanı
 Ham 56 → gecikme sonrası 55,42 → grup kesintisi sonrası **47,11**.
