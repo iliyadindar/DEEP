@@ -1,62 +1,62 @@
-# Digital Image Processing — Week 10: Stereo Matching
+# Hafta 10 — Stereo Eşleştirme
 
-**Group members: Nmertgules and Iliya**
+**Hazırlayan:** Iliya Dindar (20242013101) — bireysel çalışma. Bu hafta Aralık 2026'da, Dr. Ulaş Vural'ın isteği üzerine yapay zekâ (Claude) desteğiyle baştan yeniden yazılmıştır. Önceki grup sürümü (Nmertgules ve Iliya) git geçmişinde duruyor: `git show a611e04:week10/stereo_odev.ipynb`.
 
-Middlebury 2001 **Tsukuba** sahnesinin 1. ve 3. görüntüsü (`scene1.row3.col1`, `scene1.row3.col3`) ile fark haritası (disparity map): OpenCV StereoBM/StereoSGBM, kendi blok eşleştirme fonksiyonumuz, SAD/SSD/ZNCC karşılaştırması, kendi yazdığımız Semi-Global Matching ve ev ödevi olarak kenar tabanlı seyrek stereo.
+Middlebury 2001 **Tsukuba** sahnesinin 1. ve 3. görüntüsü (`scene1.row3.col1`, `scene1.row3.col3`) ile fark haritası: OpenCV StereoBM/StereoSGBM, NumPy ile yazdığım blok eşleştirici, aynı imzalı SAD/SSD/ZNCC fonksiyonları, 8 yollu Semi-Global Matching ve kenar tabanlı seyrek stereo.
 
-![Görev 1 — gerçek fark, StereoBM ve StereoSGBM](results/gorev1_bm_sgbm.png)
+![Kendi SGM'im: P1 × P2 taraması](results/04_sgm_yumusaklik.png)
 
 ## Dosyalar
 
 | Dosya | İçerik |
 | --- | --- |
-| [stereo_odev.ipynb](stereo_odev.ipynb) · [Colab](https://colab.research.google.com/github/iliyadindar/DEEP/blob/main/week10/stereo_odev.ipynb) | Bütün görevler; açıklamalar Türkçe, çıktılarıyla kaydedildi |
-| [stereo_odev.html](stereo_odev.html) | Notebook'un HTML çıktısı (`jupyter nbconvert --to html`) |
+| [stereo_eslestirme.ipynb](stereo_eslestirme.ipynb) | Bütün maddeler; açıklamalar Türkçe, çıktılarıyla kaydedildi |
+| [stereo_eslestirme.py](stereo_eslestirme.py) | Notebook'un birebir aynı kodu, düz Python (percent formatı, `python stereo_eslestirme.py` ile baştan sona çalışır) |
+| [stereo_eslestirme.html](stereo_eslestirme.html) | Notebook'un HTML çıktısı |
 | [assets/](assets/) | `tsukuba.zip` içinden col1, col3 ve col3 için gerçek fark haritası (PNG) |
-| [results/](results/) | Notebook'un kaydettiği şekiller |
+| [results/](results/) | Şekiller (`00`–`05`) ve bütün ölçümler (`olcumler.json`) |
 
-## Görevler
+## Ödev maddeleri
 
-| Görev | Yapılan işlem |
-| --- | --- |
-| 1 | `StereoBM` (blok 15) ve `StereoSGBM` (blok 5) ile fark haritası; renklerin anlamı ve haritanın neden tek başına gerçek derinlik vermediği ($Z = fB/d$, kalibrasyon gerekir) |
-| 2 | StereoBM kullanmadan kendi blok eşleştirme fonksiyonumuz: her `d` için kaydırma + integral görüntüyle pencere toplamı + argmin; blok 5 / 9 / 15 |
-| 3 | Aynı imzalı SAD, SSD ve ZNCC maliyet fonksiyonları, `blok_eslestir`'e parametre olarak verilir (C++'taki fonksiyon pointer'ının karşılığı); normal çiftte ve parlaklığı değiştirilmiş çiftte test, avantaj/dezavantaj tablosu |
-| 4 | Semi-Global Matching'i (ödevde "SGBC") kendimiz yazdık: 4 yönlü dinamik programlama, P1/P2 cezaları; yumuşaklık parametresinin etkisi 6 ayarla gösterildi |
-| Ev ödevi | Canny kenarlarında seyrek stereo (dikeye yakın kenarlar ayrıca); yoğun yöntemlerle hız ve doğruluk karşılaştırması |
+| Madde | Bölüm | Ne yapıldı |
+| --- | --- | --- |
+| 1 | §1 | `StereoBM` (blok 15) ve `StereoSGBM` (blok 5, 3-way) ile col3 referanslı harita (görüntüler aynalanarak verilir). Renklerin anlamı; haritanın neden tek başına metrik derinlik vermediği (`Z = f·B/d`, kalibrasyon gerekir, uzak nesnelerde hata büyür) |
+| 2 | §2 | StereoBM'siz blok eşleştirici: `sliding_window_view` ile bütün pencereler, her `d` için maliyet hacmi, `argmin` + parabolle alt-piksel, isteğe bağlı teklik testi. Pencere 5 / 9 / 15. Küçük bir bölgede iç içe döngülü sürümle karşılaştırma: 0 farklı piksel |
+| 3 | §3 | `sad(a, b)`, `ssd(a, b)`, `zncc(a, b)`: aynı imzalı fonksiyonlar `blok_eslestir(..., benzerlik=...)`'ye parametre olarak verilir (C++'taki fonksiyon işaretçisinin karşılığı). Normal çiftte ve col1 pozlaması değiştirilmiş (`0,6·I + 50`) çiftte test; avantaj/dezavantaj tablosu |
+| 4 | §4 | SGM'i (ödevde "SGBC") kendim yazdım: 5×5 census + Hamming veri maliyeti, 8 doğrultuda dinamik programlama, P1/P2 cezaları, alt-piksel ve sol–sağ tutarlılık. Yumuşaklık parametresinin görevi, 7 × 8'lik P1 × P2 taraması ve dört uç ayarın görüntüsüyle açıklandı |
+| Ev ödevi | §5 | Canny kenarlarında (ve ayrıca dikeye yakın kenarlarda) seyrek eşleştirme, aynı `sad` fonksiyonuyla; yoğun BM ve SGM ile hız ve aynı piksellerde doğruluk karşılaştırması |
 
-**Referans görüntü:** gerçek fark haritası col3 için verildiği için bütün haritalar col3 koordinatlarında hesaplandı (OpenCV'ye görüntüler aynalanıp yer değiştirilerek verilir). col1–col3 arasında iki kamera adımı olduğu için gerçek fark `truedisp / 16 * 2` = 10–28 px.
+**Referans görüntü:** gerçek fark haritası col3 için verildiğinden bütün haritalar col3 koordinatlarında. col1–col3 arasında iki kamera adımı olduğu için gerçek fark `truedisp / 16 × 2` = 10–28 px.
 
-**Ölçüt:** kötü piksel % = gerçek farkı bilinen piksellerden hatası 2 px'den büyük olanların veya değer üretilmeyenlerin oranı.
+**Ölçüt:** kötü % = gerçek farkı bilinen piksellerden hatası 2 px'den büyük olanların **veya değer verilmeyenlerin** oranı; RMSE yalnızca değer verilen piksellerde.
 
 ## Sonuçlar
 
-| Yöntem | Kötü piksel % | MAE (px) | Süre |
-| --- | --- | --- | --- |
-| OpenCV StereoBM (blok 15) | 23,5 | 0,85 | ~2 ms |
-| OpenCV StereoSGBM (blok 5) | 12,3 | 0,74 | ~8 ms |
-| Kendi BM, SAD (blok 5 / 9 / 15) | 19,5 / 14,4 / 12,5 | 2,00 / 1,57 / 1,41 | ~100 ms |
-| Kendi BM, ZNCC (blok 9) | 15,8 | 1,81 | ~320 ms |
-| Kendi SGM, SAD 5 × 5, P1 = 10, P2 = 120 | **7,8** | 0,92 | ~210 ms |
+| Yöntem | Kötü % | RMSE (px) | Kapsama % | Süre |
+| --- | --- | --- | --- | --- |
+| OpenCV StereoBM (blok 15) | 23,5 | 2,35 | 81,8 | ~5 ms |
+| OpenCV StereoSGBM (blok 5) | 11,8 | 2,45 | 92,6 | ~4 ms |
+| Kendi BM, SAD 5×5 / 9×9 / 15×15 | 22,9 / 17,2 / 15,0 | 4,36 / 3,90 / 3,67 | 100 | ~0,6 / 1,7 / 3,9 s |
+| Kendi BM, SSD 9×9 | 18,9 | 4,08 | 100 | ~1,7 s |
+| Kendi BM, ZNCC 9×9 | 18,6 | 4,35 | 100 | ~5,1 s |
+| **Kendi SGM, census, 8 yol, P1 = 16, P2 = 64** | **7,7** | 3,02 | 100 | ~0,7 s |
+| Kendi SGM + sol–sağ tutarlılık | 10,9 | 2,31 | 93,4 | ~1,5 s |
 
-OpenCV'nin kötü piksel oranının büyük kısmı, emin olmadığı pikselleri atmasından geliyor (kapsama BM %82, SGBM %92). Değer ürettiği piksellerde alt-piksel hassasiyeti sayesinde MAE'si daha düşük.
+Süreler 4 çekirdekli bir Linux bulut makinesinde, Python 3.13, NumPy 2.5, OpenCV 5.1 ile ölçüldü; makineye göre değişir. Doğruluk sayıları rastgelelik içermez, her çalıştırmada aynıdır.
 
-**SAD / SSD / ZNCC (blok 9):** normal çiftte kötü piksel %14,4 / %15,9 / %15,8. Sol görüntü `0.7·I + 40` yapılınca SAD %61,9'a, SSD %55,6'ya çıkıyor, ZNCC %15,9'da kalıyor: ZNCC doğrusal parlaklık değişimine karşı değişmez ama ~3 kat yavaş.
+**SAD / SSD / ZNCC:** aynı pozlamada üçü yakın (%17,2 / %18,9 / %18,6). col1'in pozlaması `0,6·I + 50` yapılınca SAD %68,1'e, SSD %62,2'ye çıkıyor; ZNCC %18,6'da kalıyor, çünkü doğrusal parlaklık/kontrast değişimine karşı değişmez. Bedeli yaklaşık 3 kat süre.
 
-![SAD, SSD, ZNCC — normal ve parlaklık farkı](results/gorev3_sad_ssd_zncc.png)
+**Yumuşaklık:** ceza yokken SGM %50,8 hata verir (tek piksellik census). En iyi bölge P1 ≈ 8–32, P2 ≈ 32–96 (~%7,4–8). P2 = 640'ta ince yapılar kaybolur, hata %17–19'a çıkar.
 
-**Yumuşaklık (P1, P2):** ceza yoksa (0, 0) SGM blok eşleştirmeyle aynı (%19,5). (10, 40)–(10, 120) arası en iyi (%7,5–7,8). (40, 2000)'de ince lamba kolu kayboluyor ve çizgi artefaktları çıkıyor (%12,8).
+**Seyrek stereo:** Canny pikselleri görüntünün %10,1'i, dikeye yakın olanlar %5,1'i. Kenar bulma dahil ~80 ms / ~40 ms; aynı 9×9 SAD ile bütün görüntü ~1,7 s. Aynı piksellerde kötü %: seyrek 23,3 (teklik testiyle %12'si boş, RMSE 3,09), yoğun BM 18,3 (RMSE 3,73), SGM 9,7. Dikeye yakın kenarlarda seyrek 16,0, yoğun BM 12,8, SGM 8,7. Bedel kapsama: seyrek harita piksellerin yalnızca ~%9'unda değer veriyor.
 
-![SGM yumuşaklık parametreleri](results/gorev4_sgm_yumusaklik.png)
-
-**Seyrek stereo:** Canny piksellerin %10,8'ini, dikeye yakın kenarlar %5,5'ini veriyor. Aynı kodla (doğrudan 9 × 9 SAD) bütün görüntüye göre ~10 ve ~20 kat hızlı. Integral görüntülü yoğun BM ise aynı sürede bütün görüntüyü bitiriyor. Aynı piksellerde doğruluk yoğun BM ile birebir aynı (%14,9), dikey kenarlarda %11,0; SGM bu piksellerde de daha iyi (%8,1 / %7,1). Seyrek yöntemin bedeli kapsama: dokusuz yüzeylerde hiç değer yok.
-
-![Seyrek stereo — kenar pikselleri](results/ev_odevi_seyrek_stereo.png)
+![Seyrek stereo](results/05_seyrek_stereo.png)
 
 ## Çalıştırma
 
-**Colab:** yukarıdaki Colab bağlantısını açıp *Çalışma zamanı → Tümünü çalıştır* (GPU gerekmez). Görüntüler `assets/` içinde yoksa notebook `tsukuba.zip`'i Middlebury'den kendisi indirir.
+```
+pip install -r requirements.txt
+python stereo_eslestirme.py         # şekiller ve olcumler.json results/ altına yazılır
+```
 
-**Kendi bilgisayarınızda:** `pip install -r week10/requirements.txt`, sonra notebook `week10` klasöründen (veya repo kökünden) çalıştırılır. Şekiller `week10/results/` altına yazılır.
-
-Kaydedilen çıktılar Windows 11 üzerinde Python 3.14, NumPy 2.3, OpenCV 4.13 ve Matplotlib 3.10 ile üretildi. Rastgelelik yok; doğruluk sayıları her çalıştırmada aynı, süreler makineye ve çalıştırmaya göre değişir.
+ya da notebook'u Jupyter'de ya da Colab'da açıp *Tümünü çalıştır*. Notebook `week10` klasöründen ya da repo kökünden çalışır; `assets/` içinde görüntüler yoksa `tsukuba.zip`'i Middlebury'den indirir. Tamamı ~1,5 dakika sürer (çoğu ZNCC ve P1 × P2 taraması).
