@@ -2,6 +2,8 @@
 
 **Weeks 2–6:** rewritten individually by Iliya Dindar (20242013101) in December 2026, with AI (Claude) assistance, for resubmission. Each of these week folders has an `OBJECTION.md` with the grading points and evidence.
 
+**Weeks 7, 9 and 10:** rewritten individually from scratch by Iliya Dindar in December 2026 at Dr. Ulaş Vural's request, with AI (Claude) assistance, so that they no longer match the group version. The earlier group versions stay in git history (week 7: `61fcd22`, weeks 9–10: `8c34cdb`, `a611e04`). `week7/OBJECTION.md` is unchanged and refers to the first submission.
+
 **Other weeks:** group work (Nmertgules and Iliya), unchanged.
 
 Each week's assignments, README, results, and available output figures are kept in that week's own folder. Open the corresponding README for task descriptions, execution instructions, and results.
@@ -20,3 +22,4 @@ Each week's assignments, README, results, and available output figures are kept 
 | 11 | [week11](week11/) | [Week 11 README](week11/README.md) |
 | 12 | [week12](week12/) | [Week 12 README](week12/README.md) |
 | 13 | [week13](week13/) | [Week 13 README](week13/README.md) |
+| 14 | [week14](week14/) | [Week 14 README](week14/README.md) |

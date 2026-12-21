@@ -1,0 +1,143 @@
+{
+ "bolum2": [
+  {
+   "dosya": "renkli_1000.bmp",
+   "kanal": 3,
+   "disk": 3000054,
+   "dosya_boyutu": 3000054,
+   "piksel_verisi_baslangici": 54,
+   "bit_derinligi": 24,
+   "piksel_verisi": 3000000,
+   "ek_bilgi": 54
+  },
+  {
+   "dosya": "gri_1000.bmp",
+   "kanal": 1,
+   "disk": 1001078,
+   "dosya_boyutu": 1001078,
+   "piksel_verisi_baslangici": 1078,
+   "bit_derinligi": 8,
+   "piksel_verisi": 1000000,
+   "ek_bilgi": 1078
+  }
+ ],
+ "bolum3": {
+  "numpy_bolme_ms": [
+   31.147665,
+   33.800641
+  ],
+  "numpy_kaydirma_ms": [
+   29.283984,
+   30.622539
+  ],
+  "cv2_divide_ms": [
+   16.039341,
+   17.270851
+  ],
+  "python_dongusu_s_olcekli": 13.603296680000001
+ },
+ "bolum5": {
+  "RGB (normalize)": {
+   "yuz_bulunan": 94.91245002068109,
+   "kahve_yanlis_pozitif": 36.90833333333333
+  },
+  "YCbCr": {
+   "yuz_bulunan": 98.45581138839101,
+   "kahve_yanlis_pozitif": 59.73333333333334
+  },
+  "HSV": {
+   "yuz_bulunan": 87.81193988694334,
+   "kahve_yanlis_pozitif": 26.811666666666667
+  }
+ },
+ "haftalik1": {
+  "kare": 60,
+  "nesne_gorunen": 44,
+  "roi_beklenen": 42,
+  "roi_bulunan": 44,
+  "roi_orani_ort": 0.06498623934659092,
+  "sahne_ten_orani": 0.5798990885416667
+ },
+ "haftalik2_kendi_set": {
+  "Gri": {
+   "DP": 20,
+   "YP": 16,
+   "YN": 4,
+   "DN": 8,
+   "dogruluk": 0.5833333333333334,
+   "kesinlik": 0.5555555555555556,
+   "duyarlilik": 0.8333333333333334,
+   "F1": 0.6666666666666667,
+   "merkez_hatasi_r": 0.11874435096979141,
+   "ms": 139.53494418749793
+  },
+  "RGB": {
+   "DP": 19,
+   "YP": 0,
+   "YN": 5,
+   "DN": 24,
+   "dogruluk": 0.8958333333333334,
+   "kesinlik": 1.0,
+   "duyarlilik": 0.7916666666666666,
+   "F1": 0.8837209302325582,
+   "merkez_hatasi_r": 0.013866600580513477,
+   "ms": 5.2047338333333455
+  },
+  "HSV": {
+   "DP": 24,
+   "YP": 0,
+   "YN": 0,
+   "DN": 24,
+   "dogruluk": 1.0,
+   "kesinlik": 1.0,
+   "duyarlilik": 1.0,
+   "F1": 1.0,
+   "merkez_hatasi_r": 0.013679079711437225,
+   "ms": 4.536103979167668
+  },
+  "Lab": {
+   "DP": 24,
+   "YP": 0,
+   "YN": 0,
+   "DN": 24,
+   "dogruluk": 1.0,
+   "kesinlik": 1.0,
+   "duyarlilik": 1.0,
+   "F1": 1.0,
+   "merkez_hatasi_r": 0.013510962016880512,
+   "ms": 4.018950833331776
+  },
+  "YCrCb": {
+   "DP": 24,
+   "YP": 0,
+   "YN": 0,
+   "DN": 24,
+   "dogruluk": 1.0,
+   "kesinlik": 1.0,
+   "duyarlilik": 1.0,
+   "F1": 1.0,
+   "merkez_hatasi_r": 0.01364157721400261,
+   "ms": 3.8246125833344045
+  }
+ },
+ "haftalik2_isik": {
+  "normal": {
+   "RGB": 1.0,
+   "HSV": 1.0,
+   "Lab": 1.0,
+   "YCrCb": 1.0
+  },
+  "karanlik": {
+   "RGB": 0.0,
+   "HSV": 1.0,
+   "Lab": 1.0,
+   "YCrCb": 1.0
+  },
+  "aydinlik": {
+   "RGB": 1.0,
+   "HSV": 1.0,
+   "Lab": 1.0,
+   "YCrCb": 1.0
+  }
+ }
+}
