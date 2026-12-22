@@ -25,11 +25,11 @@ BMP çıktıları (renkli/gri 1000 × 1000, iki adet 8K, dört renk uzayı, ten 
 | --- | --- |
 | 1 | RGB, gri, HSV/HSL, HSI, YUV/YCbCr, CIE Lab: kanallar, avantaj, dezavantaj ve tercih edildiği problemler (tablo) ve kısa seçim rehberi |
 | 2 | 1000 × 1000 renkli BMP oluşturulup OpenCV ile açıldı ve gösterildi; gri seviyeye çevrilip BMP kaydedildi; BMP başlığı okunarak disk boyutu çözünürlük ve kanal sayısıyla açıklandı (3 000 054 / 1 001 078 bayt, oran 2,997; gri BMP'deki 1024 baytlık palet) |
-| 3 | 8K (7680 × 4320) 3 kanallı BMP oluşturuldu, OpenCV ile açıldı, her piksel 2'ye bölündü, kaydedildi. Yalnızca düzenleme süresi `perf_counter_ns` ile 20 tekrar: NumPy `// 2` ~30 ms, `>> 1` ~30 ms, `cv2.divide` ~16 ms (yuvarlar); saf Python döngüsü ~13 s (1/40'ında ölçülüp ölçeklendi) |
+| 3 | 8K (7680 × 4320) 3 kanallı BMP oluşturuldu, OpenCV ile açıldı, her piksel 2'ye bölündü, kaydedildi. Yalnızca düzenleme süresi `perf_counter_ns` ile 20 tekrar: NumPy `// 2` ~18 ms, `>> 1` ~42 ms, `cv2.divide` ~110 ms (yuvarlar; süresi OpenCV sürümüne ve makineye çok bağlı); saf Python döngüsü ~10 s (1/40'ında ölçülüp ölçeklendi) |
 | 4 | Renkli BMP'den HSV (OpenCV), HSI (kendi formülüm), YUV (kendi BT.601 matrisim, OpenCV ile en fazla 1 seviye fark) ve Lab (OpenCV); dördü de BMP olarak kaydedildi, kanallar ayrı ayrı gösterildi |
 | 5 | RGB (normalize kromatiklik kuralı), YCbCr ve HSV ile ten tespiti; ten dışı tam kırmızı. Astronot yüzünün bulunan oranı ve tensiz kahve fotoğrafındaki yanlış pozitif oranıyla karşılaştırma |
 | Haftalık 1 | Çift fark (iki ardışık farkın kesişimi) ile hareket, "yeterince hareket" eşiği, bağlantılı bileşenlerden ROI, yalnızca ROI içinde YCbCr ten tespiti. Kamera yerine sanal kamera kaydı (hareketsiz kahve sahnesi önünde hareket eden yüz) |
-| Haftalık 2 | Kırmızı maske (RGB, HSV, Lab, YCrCb) + `HoughCircles` + çevre desteği ve yuvarlaklık doğrulaması (STOP sekizgeni ve üçgenler elenir); renksiz Hough ile karşılaştırma; ışık koşullarına göre duyarlılık |
+| Haftalık 2 | Kırmızı maske (RGB, HSV, Lab, YCrCb) + `HoughCircles` + çevre desteği ve yuvarlaklık doğrulaması (STOP sekizgeni ve üçgenler elenir); renksiz Hough ile karşılaştırma; ışık koşullarına göre duyarlılık. Kaggle'ın gerçek fotoğrafları için eğik işaretleri daireye çeviren elips normalleştirmesi |
 
 ## Sonuçlar
 
@@ -37,11 +37,11 @@ BMP çıktıları (renkli/gri 1000 × 1000, iki adet 8K, dört renk uzayı, ten 
 
 **Hareket tabanlı ROI:** 60 karelik kayıtta yüz 44 karede görünüyor; ROI beklenen 42 karenin hepsinde bulundu, kimse yokken hiç ROI oluşmadı. Hareketsiz kahve sahnesinin %58'i ten kuralına uyuyor ama ROI dışında kaldığı için hiçbiri boyanmıyor. ROI ortalama karenin %6,5'i; ten maskesi ROI'de bütün kareye göre ~8 kat hızlı.
 
-**Kırmızı çemberli işaretler** (kendi ürettiğim 24 pozitif / 24 negatif test görüntüsü):
+**Kırmızı çemberli işaretler, sentetik set** (kendi ürettiğim 24 pozitif / 24 negatif test görüntüsü):
 
 | Uzay | Doğruluk | Kesinlik | Duyarlılık | F1 |
 | --- | --- | --- | --- | --- |
-| Gri (renksiz Hough) | 0,583 | 0,556 | 0,833 | 0,667 |
+| Gri (renksiz Hough) | 0,562 | 0,541 | 0,833 | 0,656 |
 | RGB | 0,896 | 1,000 | 0,792 | 0,884 |
 | HSV | 1,000 | 1,000 | 1,000 | 1,000 |
 | Lab | 1,000 | 1,000 | 1,000 | 1,000 |
@@ -49,7 +49,19 @@ BMP çıktıları (renkli/gri 1000 × 1000, iki adet 8K, dört renk uzayı, ten 
 
 RGB'nin kaçırdıkları karanlık görüntülerdeki işaretler (`R > 100` eşiği). Test seti sentetik ve temiz olduğu için bu skorlar iyimser.
 
-**Eksik kalan:** ödev Kaggle'daki `tabishalam0/traffic-signs-dataset-germany-uk-usa` veri kümesini istiyor. Bu çalıştırmanın yapıldığı bulut bilgisayarı Kaggle'a erişemediği için kaydedilmiş çıktılarda o bölüm "veri kümesi yok" diyor. Notebook'u Colab'da çalıştırınca `kagglehub` veri kümesini indirir ve aynı dedektör sınıf klasörlerinde değerlendirilir.
+**Kırmızı çemberli işaretler, gerçek fotoğraflar** (Kaggle, `tabishalam0/traffic-signs-dataset-germany-uk-usa`; 47 pozitif / 88 negatif test fotoğrafı):
+
+| Dedektör | Bulunan | Yanlış alarm | Kesinlik | Duyarlılık | F1 |
+| --- | --- | --- | --- | --- | --- |
+| Daire arayan (sentetik setteki), HSV | 12 / 47 | 0 / 88 | 1,000 | 0,255 | 0,407 |
+| Elips normalleştirmeli, HSV | 38 / 47 | 1 / 88 | 0,974 | 0,809 | 0,884 |
+| Elips normalleştirmeli, RGB | 38 / 47 | 1 / 88 | 0,974 | 0,809 | 0,884 |
+| Elips normalleştirmeli, Lab | 37 / 47 | 1 / 88 | 0,974 | 0,787 | 0,871 |
+| Elips normalleştirmeli, YCrCb | 36 / 47 | 1 / 88 | 0,973 | 0,766 | 0,857 |
+
+Fotoğraflarda işaretler eğik ya da ezik, yani elips; daire arayan dedektör bu yüzden çoğunu kaçırıyor. Klasör adları güvenilir etiket olmadığı için (etiketlenen 228 görüntünün 25'inde yanlış) 240 görüntü tek tek bakılarak, Claude yardımıyla etiketlendi: [assets/kaggle_etiketler.csv](assets/kaggle_etiketler.csv). Eşikler ayrı 93 "ayar" fotoğrafında seçildi, tablo hiç ayar yapılmayan test fotoğraflarından. Tek yanlış alarm bir trafik ışığının kırmızı lambası.
+
+![Haftalık görev 2, gerçek fotoğraflar](results/h2_kaggle_elips.png)
 
 ![Haftalık görev 2, HSV](results/h2_kendi_set_hsv.png)
 
@@ -60,4 +72,4 @@ pip install -r requirements.txt
 python renk_uzaylari.py
 ```
 
-ya da notebook'u Jupyter'de ya da Colab'da (repo klonlanmış olarak) açıp *Tümünü çalıştır*. Notebook `week9` klasöründen ya da repo kökünden çalışır; ~2 dakika sürer ve ~210 MB BMP yazar. Gerçek kamerayla: `python webcam_hareket_ten.py` (çıkış `q`), video dosyasıyla: `python webcam_hareket_ten.py video.mp4`. Kaydedilen çıktılar Linux üzerinde Python 3.13, NumPy 2.5, OpenCV 5.1 ile üretildi; süreler makineye göre değişir.
+ya da notebook'u Jupyter'de ya da Colab'da (repo klonlanmış olarak) açıp *Tümünü çalıştır*. Notebook `week9` klasöründen ya da repo kökünden çalışır; ~1 dakika sürer, ~210 MB BMP yazar ve Kaggle veri kümesini (~25 MB) indirir. Gerçek kamerayla: `python webcam_hareket_ten.py` (çıkış `q`), video dosyasıyla: `python webcam_hareket_ten.py video.mp4`. Kaydedilen çıktılar Windows üzerinde Python 3.14, NumPy 2.3, OpenCV 4.13 ile üretildi; süreler makineye göre değişir.
