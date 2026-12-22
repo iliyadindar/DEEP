@@ -612,10 +612,9 @@ gif_kareleri[0].save(CIKTI / 'h1_sanal_kamera.gif', save_all=True, append_images
 # ## Haftalık görev 2 — Kırmızı çemberli trafik işaretlerinin tespiti (renk uzayları + Hough)
 #
 # Ödevin istediği veri kümesi Kaggle'daki `tabishalam0/traffic-signs-dataset-germany-uk-usa`. Aşağıdaki hücre onu
-# `kagglehub` ile indirmeyi dener (Colab'da API anahtarı gerekmez). **Bu notebook'un kaydedilmiş çıktıları, Kaggle'a
-# erişimi olmayan bir bulut bilgisayarında üretildi**; orada indirme başarısız olduğu için sistem ayrıca kendi
-# ürettiğim, doğru cevabı bilinen bir test setinde değerlendiriliyor. Veri kümesi indirilebildiğinde (ör. Colab'da)
-# aynı dedektör veri kümesinin sınıf klasörlerinde de çalıştırılır.
+# `kagglehub` ile indirir (API anahtarı gerekmez, ~25 MB). Dedektör iki yerde ölçülüyor: kendi ürettiğim, doğru cevabı
+# bilinen sentetik test setinde ve veri kümesinin **gerçek fotoğraflarında**. İndirme başarısız olursa yalnızca
+# sentetik bölüm çalışır.
 #
 # **Dedektör (her renk uzayı için aynı iskelet):**
 # 1. Görüntü, uzun kenarı 480 px olacak şekilde ölçeklenir.
@@ -709,7 +708,7 @@ def kirmizi_cember_bul(bgr, uzay='HSV', hedef=480):
     return bulunan, maske
 
 # %% [markdown]
-# ### Kaggle veri kümesini indirme denemesi
+# ### Kaggle veri kümesini indirme
 
 # %%
 veri_kumesi = None
@@ -718,7 +717,7 @@ try:
     kok = Path(kagglehub.dataset_download('tabishalam0/traffic-signs-dataset-germany-uk-usa'))
     adaylar_kok = [p for p in kok.rglob('*') if p.is_dir() and p.name.lower() == 'dataset']
     veri_kumesi = adaylar_kok[0] if adaylar_kok else kok
-    print('Veri kümesi indirildi:', veri_kumesi)
+    print('Veri kümesi indirildi:', sum(1 for _ in veri_kumesi.glob('*/*/*.jp*g')), 'fotoğraf')
 except Exception as hata:                                    # ağ yok, kagglehub kurulu değil vb.
     print(f'Kaggle veri kümesi indirilemedi ({type(hata).__name__}); kendi test setim kullanılacak.')
 
@@ -819,14 +818,14 @@ test = test_seti()
 UZAYLAR = ['Gri', 'RGB', 'HSV', 'Lab', 'YCrCb']
 
 
-def degerlendir(ornekler):
+def degerlendir(ornekler, dedektor=kirmizi_cember_bul, uzaylar=UZAYLAR):
     sonuc = {}
-    for uzay in UZAYLAR:
+    for uzay in uzaylar:
         dp = yp = yn = dn = 0
         hatalar = []
         bas = time.perf_counter()
         for o in ornekler:
-            bulunan, _ = kirmizi_cember_bul(o['goruntu'], uzay)
+            bulunan, _ = dedektor(o['goruntu'], uzay)
             var = len(bulunan) > 0
             if o['pozitif'] and var:
                 dp += 1
@@ -901,35 +900,138 @@ kaydet('h2_maskeler_karanlik.png')
 plt.show()
 
 # %% [markdown]
-# ### Veri kümesi indirilebildiyse: Kaggle görüntülerinde değerlendirme
+# ### Gerçek fotoğraflar: Kaggle veri kümesi
 #
-# Sınıflar klasör adına göre etiketlenir: `speed_limit_*`, `no_entry`, `no_u_turn`, `no_parking` gibi kırmızı halkalı
-# işaretler pozitif; `stop`, `pedestrian_crossing`, `school_ahead`, `slippery_road`, `curve_ahead` gibi işaretler
-# negatif. Her sınıftan en fazla 15 görüntü alınır. Klasör etiketi, görüntüdeki işaretin gerçekten o sınıftan olduğunu
-# garanti etmez (veri kümesinde ülke klasörleri karışık), bu yüzden sonuçlar kaba bir ölçüttür.
+# **Klasör adı etiket olarak kullanılamıyor.** Fotoğraflar arama sonuçlarından toplanmış: `speed_limit_30` içinde mavi
+# levhalar ve ABD'nin dikdörtgen hız levhaları, `stop/Germany` içinde park yasağı işareti, birçok klasörde onlarca
+# işaretlik posterler var. 2614 dosyanın yalnızca 2019'u farklı içerikte. Bu yüzden:
+#
+# 1. Yakın kopyalar algısal özetle (dHash, 256 bitte en çok 20 fark) elendi; 1893 farklı görüntü kaldı.
+# 2. 16 sınıf × 3 ülke = 48 klasörün her birinden sabit tohumla 5 görüntü seçildi: **2'si ayar, 3'ü test**.
+# 3. 240 görüntünün her biri tek tek bakılarak etiketlendi: `var` (kırmızı halkalı ya da kırmızı dolu yuvarlak işaret,
+#    eğik/ezik olsa da), `yok`, `haric` (çok işaretli poster ya da şüpheli). Etiketleme Claude ile yapıldı; liste
+#    `assets/kaggle_etiketler.csv` dosyasında, denetlenebilir.
+#
+# Eşikler yalnızca **ayar** görüntülerine bakılarak seçildi; aşağıdaki sonuç tabloları **test** görüntülerindendir.
 
 # %%
-POZITIF_ANAHTAR = ('speed_limit', 'no_entry', 'no_u_turn', 'no_parking', 'no_overtaking')
-NEGATIF_ANAHTAR = ('stop', 'pedestrian', 'school', 'slippery', 'curve', 'yield', 'roundabout')
+POZITIF_ANAHTAR = ('speed_limit', 'no_entry', 'no_u_turn', 'no_parking')
+kaggle = {'ayar': [], 'test': []}
 if veri_kumesi is not None:
-    ornekler = []
-    for sinif in sorted(p for p in veri_kumesi.iterdir() if p.is_dir()):
-        ad = sinif.name.lower()
-        pozitif = any(a in ad for a in POZITIF_ANAHTAR)
-        negatif = any(a in ad for a in NEGATIF_ANAHTAR)
-        if pozitif == negatif:
+    satirlar = (KLASOR / 'assets' / 'kaggle_etiketler.csv').read_text(encoding='utf-8').split()[1:]
+    uyumsuz = 0
+    for satir in satirlar:
+        yol, kume, etiket = satir.split(',')
+        if etiket == 'haric':
             continue
-        dosyalar = sorted(f for f in sinif.rglob('*') if f.suffix.lower() in ('.jpg', '.jpeg', '.png'))[:15]
-        for f in dosyalar:
-            goruntu = cv2.imread(str(f))
-            if goruntu is not None:
-                ornekler.append({'goruntu': goruntu, 'pozitif': pozitif, 'tur': ad})
-    print(f'Kaggle: {sum(o["pozitif"] for o in ornekler)} pozitif, {sum(not o["pozitif"] for o in ornekler)} negatif')
-    sonuc_kaggle = degerlendir(ornekler)
+        klasor_pozitif = yol.startswith(POZITIF_ANAHTAR)
+        uyumsuz += klasor_pozitif != (etiket == 'var')
+        kaggle[kume].append({'goruntu': cv2.imread(str(veri_kumesi / yol)), 'pozitif': etiket == 'var',
+                             'tur': yol.split('/')[0]})
+    for kume, liste in kaggle.items():
+        print(f'{kume}: {sum(o["pozitif"] for o in liste)} pozitif, {sum(not o["pozitif"] for o in liste)} negatif')
+    print(f'Klasör adından tahmin edilen etiket {uyumsuz}/{sum(map(len, kaggle.values()))} görüntüde yanlış')
+    print('\nSentetik sette kullanılan dedektör (daire arar), gerçek TEST fotoğraflarında:')
+    sonuc_kaggle = degerlendir(kaggle['test'])
     tablo_yaz(sonuc_kaggle)
-    olcumler['haftalik2_kaggle'] = sonuc_kaggle
+    olcumler['haftalik2_kaggle_daire'] = sonuc_kaggle
 else:
-    print('Veri kümesi bu çalıştırmada yok; bu hücre Kaggle erişimi olan bir ortamda (ör. Colab) sonuç üretir.')
+    print('Veri kümesi indirilemedi; bu bölüm atlandı.')
+
+# %% [markdown]
+# ### Eğik işaretler için düzeltme: elipsi daireye çevirmek
+#
+# Renk maskesi bu fotoğraflarda çoğunlukla doğru; sorun geometride. Fotoğraflar 224 × 224'e **en-boy oranı
+# bozularak** küçültülmüş ve birçok işarete yandan bakılıyor, yani çember görüntüde **elips**. `HoughCircles` ile
+# yuvarlaklık doğrulaması ise yalnızca daire kabul ediyor.
+#
+# Düzeltme, her kırmızı bölgeyi ayrı ayrı normalleştirmek: dolu bölgenin kovaryansı $\Sigma$ ise
+# $A = \frac{R}{2}\,\Sigma^{-1/2}$ dönüşümü her elipsi yarıçapı $R$ olan daireye çevirir (dolu elipste yarı eksen
+# $2\sqrt{\lambda}$). Aynı dönüşüm ezilmiş bir sekizgeni düzgün sekizgene, üçgeni eşkenar üçgene çevirir, daireye
+# **çeviremez**; bu yüzden aynı Hough + çevre desteği + yuvarlaklık (≤ 0,055) kontrolü STOP ve üçgenleri elemeye devam
+# eder. Bulunan daire, özdeğerlerle görüntüye elips olarak geri çizilir.
+
+# %%
+NORM_R, NORM_BOY = 80, 220
+
+
+def bolge_normallestir(bolge):
+    """Dolu bölgenin ikinci momentlerinden, onu yarıçapı NORM_R olan daireye benzeten afin dönüşüm ve elips."""
+    m = cv2.moments(bolge, binaryImage=True)
+    cx, cy = m['m10'] / m['m00'], m['m01'] / m['m00']
+    kov = np.array([[m['mu20'], m['mu11']], [m['mu11'], m['mu02']]]) / m['m00']
+    oz, yon = np.linalg.eigh(kov)                             # dolu elipste yarı eksen = 2 * sqrt(özdeğer)
+    kucuk, buyuk = 2 * np.sqrt(np.maximum(oz, 1e-6))
+    A = yon @ np.diag([NORM_R / kucuk, NORM_R / buyuk]) @ yon.T
+    M = np.hstack([A, (np.array([NORM_BOY / 2] * 2) - A @ [cx, cy])[:, None]])
+    return M, (cx, cy, buyuk, kucuk, np.degrees(np.arctan2(yon[1, 1], yon[0, 1])))
+
+
+def kirmizi_elips_bul(bgr, uzay='HSV', hedef=480, daire_esigi=DAIRE_ESIGI):
+    olcek = hedef / max(bgr.shape[:2])
+    kucuk = cv2.resize(bgr, None, fx=olcek, fy=olcek, interpolation=cv2.INTER_AREA if olcek < 1 else cv2.INTER_CUBIC)
+    maske = kirmizi_maske(kucuk, uzay)
+    konturlar, hiyerarsi = cv2.findContours(maske, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    bulunan = []
+    for kontur, h in zip(konturlar, hiyerarsi[0] if hiyerarsi is not None else []):
+        if h[3] >= 0 or min(cv2.boundingRect(kontur)[2:]) < 0.05 * min(maske.shape):   # iç kontur ya da çok küçük
+            continue
+        dolu = np.zeros_like(maske)
+        cv2.drawContours(dolu, [kontur], -1, 255, -1)
+        M, (cx, cy, a, b, aci) = bolge_normallestir(dolu)
+        if b < 0.35 * a:                                      # çok yassı: çatı kenarı, şerit, yazı
+            continue
+        norm = cv2.warpAffine(dolu & maske, M, (NORM_BOY, NORM_BOY), flags=cv2.INTER_LINEAR)
+        norm = cv2.threshold(norm, 127, 255, cv2.THRESH_BINARY)[1]
+        adaylar = cv2.HoughCircles(cv2.GaussianBlur(norm, (7, 7), 2), cv2.HOUGH_GRADIENT, 1.2, NORM_R / 2, param1=120,
+                                   param2=18, minRadius=int(0.8 * NORM_R), maxRadius=int(1.2 * NORM_R))
+        for x, y, r in (adaylar[0][:3] if adaylar is not None else []):
+            if cevre_destegi(norm, x, y, r) >= 0.70 and daireden_sapma(norm, x, y, r) <= daire_esigi:
+                bulunan.append((cx / olcek, cy / olcek, a / olcek, b / olcek, aci))
+                break
+    return bulunan, maske
+
+
+ELIPS_UZAYLAR = UZAYLAR[1:]                                   # renksiz Hough'un maskesi yok
+print('Kendi test setim, elips dedektörü:')
+sonuc_elips_sentetik = degerlendir(test, kirmizi_elips_bul, ELIPS_UZAYLAR)
+tablo_yaz(sonuc_elips_sentetik)
+olcumler['haftalik2_kendi_set_elips'] = sonuc_elips_sentetik
+
+if veri_kumesi is not None:
+    print('\nYuvarlaklık eşiği, AYAR fotoğraflarında (doğru bulunan / yanlış alarm):')
+    for esik in (0.045, 0.055, 0.065, 0.075, 0.090):
+        s = degerlendir(kaggle['ayar'], lambda g, u: kirmizi_elips_bul(g, u, daire_esigi=esik), ELIPS_UZAYLAR)
+        print(f'  {esik:.3f}: ' + ', '.join(f'{u} {v["DP"]}/{v["YP"]}' for u, v in s.items()))
+    print('\nElips dedektörü, gerçek TEST fotoğraflarında:')
+    sonuc_kaggle_elips = degerlendir(kaggle['test'], kirmizi_elips_bul, ELIPS_UZAYLAR)
+    tablo_yaz(sonuc_kaggle_elips)
+    olcumler['haftalik2_kaggle_elips'] = sonuc_kaggle_elips
+
+    gruplar = {'doğru bulunan': [], 'kaçan': [], 'yanlış alarm': [], 'doğru elenen': []}
+    for o in kaggle['test']:
+        bulunan, _ = kirmizi_elips_bul(o['goruntu'], 'HSV')
+        ad = {(True, True): 'doğru bulunan', (True, False): 'kaçan', (False, True): 'yanlış alarm',
+              (False, False): 'doğru elenen'}[o['pozitif'], len(bulunan) > 0]
+        gruplar[ad].append((o, bulunan))
+    fig, eksen = plt.subplots(3, 8, figsize=(20, 9.2))
+    for sira, ad in zip(eksen, ('doğru bulunan', 'kaçan', 'doğru elenen')):
+        liste = gruplar[ad]
+        if ad == 'doğru elenen':                              # zor negatifler: kırmızı içeren sınıflar
+            liste = [x for x in liste if x[0]['tur'] in ('stop', 'slippery_road', 'school_ahead', 'road_work')]
+        for e in sira:
+            e.axis('off')
+        for e, (o, bulunan) in zip(sira, [liste[i] for i in np.unique(np.linspace(0, len(liste) - 1, 8).astype(int))]
+                                   if liste else []):
+            goster = o['goruntu'].copy()
+            for x, y, a, b, aci in bulunan:
+                cv2.ellipse(goster, ((x, y), (2 * a, 2 * b), aci), (0, 255, 0), 3)
+            rgb_goster(e, goster, f'{ad}: {o["tur"]}')
+    print('HSV:', {ad: len(l) for ad, l in gruplar.items()})
+    plt.suptitle('Elips dedektörü (HSV), gerçek test fotoğrafları. Veri: Tabish Alam, Kaggle, CC BY 4.0')
+    plt.tight_layout()
+    kaydet('h2_kaggle_elips.png')
+    plt.show()
 
 with open(CIKTI / 'olcumler.json', 'w', encoding='utf-8') as dosya:
     json.dump(olcumler, dosya, ensure_ascii=False, indent=1, default=float)
@@ -942,16 +1044,21 @@ with open(CIKTI / 'olcumler.json', 'w', encoding='utf-8') as dosya:
 # * **Renk maskesi** aramayı yalnızca kırmızı piksellere indirir. Hough, maskenin yumuşatılmış hâlinde çalıştığı için
 #   kenarlar temiz ve az sayıda aday çıkar. Mavi ve sarı işaretler maske aşamasında, **STOP sekizgeni ve üçgenler**
 #   yuvarlaklık doğrulamasında elenir.
-# * **Işık:** RGB oran kuralı, `R > 100` eşiği yüzünden karanlık görüntülerdeki işaretlerin hiçbirini bulamadı
+# * **Işık:** Sentetik sette RGB oran kuralı, `R > 100` eşiği yüzünden karanlık görüntülerdeki işaretlerin hiçbirini bulamadı
 #   (karanlıkta kırmızı ~92'ye iniyor). HSV'de ton ve doygunluk parlaklık ×0,45 olsa da değişmediği için, Lab ve
 #   YCrCb'de ise kırmızılık bir renk-fark kanalında (`a*`, `Cr`) ölçüldüğü için bu üç uzay bütün ışık koşullarında
-#   işaretleri buldu. Kesinlik bütün renk uzaylarında 1: yanlış alarmı renksiz Hough üretiyor.
-# * Bu sette HSV, Lab ve YCrCb'nin hatasız çıkması **iyimser** bir sonuçtur: işaretler temiz çizilmiş, kırmızısı doygun
-#   ve tek tip. Gerçek fotoğraflarda solmuş kırmızı, gölge ve parlama eşikleri zorlar; renk uzaylarının asıl ayrışması
-#   Kaggle bölümündeki gibi gerçek görüntülerde görülür. HSV'yi varsayılan seçtim, çünkü kırmızıyı tek bir sezgisel
-#   kuralla (ton aralığı + yeterli doygunluk) tanımlamak en kolay olan uzay.
-# * Kırmızı bir zeminin önündeki kırmızı işaret (ör. kahve fotoğrafındaki kırmızımsı masa) maskede zeminle birleşir ve
-#   bileşen artık daire olmadığı için elenir; bu yüzden test setinde böyle arka plan kullanmadım. Gerçek bir sistemde
-#   bunun için kenar tabanlı ek bir kontrol (beyaz iç bölge ile kırmızı halka arasındaki geçiş) gerekir.
-# * Test setim sentetik: işaret şekilleri temiz, perspektif yok. Gerçek fotoğraflarda kısmi örtülme, eğik bakış (çember
-#   elipse döner) ve solmuş kırmızı daha zordur; Kaggle bölümündeki hücre bunu ölçmek içindir.
+#   işaretleri buldu. Bu sette kesinlik bütün renk uzaylarında 1: yanlış alarmı renksiz Hough üretiyor.
+# * Sentetik sette HSV, Lab ve YCrCb'nin hatasız çıkması **yanıltıcıydı**: orada bütün işaretler kusursuz daire.
+#   Aynı dedektör gerçek test fotoğraflarında 47 işaretin yalnızca **12'sini** (%26) buldu. Dört renk uzayında da aynı 12
+#   çıkması, sorunun renkte değil geometride olduğunu gösteriyor. Renksiz Hough ise 135 fotoğrafın hepsinde "çember" buldu,
+#   yani hiçbir bilgi vermiyor.
+# * **Elips normalleştirmesi** HSV'de duyarlılığı %26'dan **%81'e** (38/47) çıkardı; 88 negatifte tek yanlış alarm var:
+#   bir trafik ışığının kırmızı lambası. 47 pozitif küçük bir örnek olduğundan %81'in %95 güven aralığı kabaca %67–%90.
+#   Renk uzayları arasındaki 1–2 görüntülük farklar bu yüzden anlamlı sayılmaz.
+# * **Kaçan 9 işaret:** uzaktaki çok küçük işaretler, kırmızısı solmuş, güneşte parlamış ya da ince kalmış halkalar,
+#   kadrajda kesilen işaretler ve kırmızısı başka bir kırmızı bölgeyle birleşenler (üst üste levhalar, tuğla, ahşap).
+#   Birleşen bölgeler için kenar tabanlı ek bir ayırma (beyaz iç bölge ile halka arasındaki geçiş) gerekir.
+# * **Eşik ödünleşmesi:** yuvarlaklık eşiği 0,075'e çıkarılınca ayar fotoğraflarında birkaç işaret daha bulunuyor ama
+#   yanlış alarmlar başlıyor; düzgün sekizgenin sapması ~0,07 olduğu için 0,055'te bıraktım.
+# * HSV'yi varsayılan seçtim: kırmızıyı sezgisel tek bir kuralla (ton aralığı + yeterli doygunluk) tanımlıyor ve hem
+#   karanlık sentetik görüntülerde hem gerçek fotoğraflarda en iyi sonucu verenler arasında.

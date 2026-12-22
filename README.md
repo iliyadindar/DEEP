@@ -4,7 +4,7 @@
 
 **Weeks 7, 9 and 10:** rewritten individually from scratch by Iliya Dindar in December 2026 at Dr. Ulaş Vural's request, with AI (Claude) assistance, so that they no longer match the group version. The earlier group versions stay in git history (week 7: `61fcd22`, weeks 9–10: `8c34cdb`, `a611e04`). `week7/OBJECTION.md` is unchanged and refers to the first submission.
 
-**Other weeks:** group work (Nmertgules and Iliya), unchanged.
+**Other weeks:** group work (Nmertgules and Iliya). In December 2026, with AI (Claude) assistance, week 11 was extended with measured comparisons and small code fixes were made in week 12.
 
 Each week's assignments, README, results, and available output figures are kept in that week's own folder. Open the corresponding README for task descriptions, execution instructions, and results.
 
